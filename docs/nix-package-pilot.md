@@ -56,7 +56,7 @@ Of the 21 Neovim plugin sources, three exposed sourceRev commit IDs exactly matc
 
 With Nix 2.35.6 and the locked Nixpkgs revision above, the x86_64-linux aggregate pilot output closure measured 3.5 GiB using nix path-info --closure-size --human-readable. This is the closure for the available pilot package links and their store references; the absent TPM candidate is excluded. It is not a measured host disk delta, download size, Darwin closure, or Homebrew comparison.
 
-Darwin aarch64 evaluation passed on the Linux VM, but no Darwin derivation was built there. The focused macOS CI job below has not run in this handoff. The native gate to await is “Non-activating Nix pilot (aarch64-darwin)” on macos-26; it must pass before any migration decision. No real Apple Silicon laptop, Mac mini, Ubuntu host, or Amazon Linux host was changed or activated.
+Darwin aarch64 evaluation passed on the Linux VM, but no Darwin derivation was built there. In [Actions run 46683422990](https://github.com/akan72/dotfiles/actions/runs/46683422990) for commit 09af46f, both “Non-activating Nix pilot (aarch64-darwin)” and “Install (macos-26)” were canceled before runner assignment or steps; no job logs were available. That run provides no native Darwin build result, and cancellation is not a pass. A normal authorized macOS run is required before any migration decision. No real Apple Silicon laptop, Mac mini, Ubuntu host, or Amazon Linux host was changed or activated.
 
 ## Host impact
 
@@ -101,7 +101,13 @@ The Linux checks were run with Nix 2.35.6 in this digest-pinned container:
       nixos/nix@sha256:a3b3e3eb3883e5af5327757c5304c0093426a0d11c58a9056df46cfefe30319e \
       -c 'set -eu; export HOME=/tmp/nix-pilot-home NIX_CONFIG="experimental-features = nix-command flakes"; mkdir -p "$HOME"; git config --global --add safe.directory /work; nix flake check --no-build --all-systems; nix flake check --print-build-logs; bash scripts/ci/test-nix-pilot-nonactivation.sh x86_64-linux'
 
-The check script deliberately refuses a HOME outside /tmp or RUNNER_TEMP. The CI job supplies a temporary HOME and runs the same profile-preservation probe on both native systems. On an Apple Silicon runner, the workflow evaluates all-system metadata and builds the native aarch64-darwin checks; this native CI run remains pending.
+The check script deliberately refuses a HOME outside /tmp or RUNNER_TEMP. The CI job supplies a temporary HOME and runs the same profile-preservation probe on both native systems. An Apple Silicon runner is required to build the native aarch64-darwin checks; run 46683422990 was canceled before that could happen.
+
+## CI path-gating policy
+
+The workflow retains its existing pull-request, push-to-main, and manual-dispatch triggers. A lightweight `nix-pilot-path-filter` job checks out full history with read-only contents permission and persisted credentials disabled, including for `workflow_dispatch` so its helper is present. For pull requests it compares the base with `GITHUB_SHA`; for pushes it compares `before` and `after`. The no-renames diff mode includes both removed and renamed paths.
+
+Only the Nix matrix is gated. Changes to the workflow, `flake.nix`, `flake.lock`, pilot documentation, the Neovim lockfile, or the Nix pilot helper/smoke/filter tests select the matrix. Unrelated pull requests and pushes to `main` still run the existing required jobs and security gates but skip the full Linux/macOS Nix builds. `workflow_dispatch` explicitly opts into the pilot; the matrix still depends on static checks, pre-commit, Actions security, and secret-history checks. If recognized-event diff metadata is missing or cannot be read, the filter fails open rather than risk silently skipping a relevant change. The path-filter test validates both event selection and that the workflow checks out before invoking the helper, gates only the Nix matrix, and retains its security dependencies.
 
 ## Stop/no-migration conclusion
 
