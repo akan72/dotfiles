@@ -36,6 +36,8 @@ jobs:
         run: |
           bash -n assimilate.sh bashrc bash_profile claude/statusline.sh scripts/ci/*.sh tests/*.sh
           zsh -n zshrc
+      - name: Test Nix pilot path filter
+        run: bash tests/nix-pilot-path-filter.sh
       - name: Test VPS container harness
         run: |
           scripts/ci/test-vps-container.sh
@@ -175,9 +177,30 @@ jobs:
           VPS_TARGET: ${{ matrix.target }}
         run: scripts/ci/run-vps-container.sh run "$VPS_TARGET"
 
+  nix-pilot-path-filter:
+    name: Nix pilot path filter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.filter.outputs.run }}
+    steps:
+      - name: Check out repository history
+        if: github.event_name != 'workflow_dispatch'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify pilot-relevant changes
+        id: filter
+        run: python3 scripts/ci/nix-pilot-path-filter.py >> "$GITHUB_OUTPUT"
+
   nix-pilot:
+    if: needs.nix-pilot-path-filter.outputs.run == 'true'
     name: Non-activating Nix pilot (${{ matrix.system }})
     needs:
+      - nix-pilot-path-filter
       - static-checks
       - pre-commit
       - actions-security
