@@ -36,6 +36,8 @@ jobs:
         run: |
           bash -n assimilate.sh bashrc bash_profile claude/statusline.sh scripts/ci/*.sh tests/*.sh
           zsh -n zshrc
+      - name: Test Nix pilot path filter
+        run: bash tests/nix-pilot-path-filter.sh
       - name: Test VPS container harness
         run: |
           scripts/ci/test-vps-container.sh
@@ -174,3 +176,82 @@ jobs:
         env:
           VPS_TARGET: ${{ matrix.target }}
         run: scripts/ci/run-vps-container.sh run "$VPS_TARGET"
+
+  nix-pilot-path-filter:
+    name: Nix pilot path filter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.filter.outputs.run }}
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify pilot-relevant changes
+        id: filter
+        run: python3 scripts/ci/nix-pilot-path-filter.py >> "$GITHUB_OUTPUT"
+
+  nix-pilot:
+    if: needs.nix-pilot-path-filter.outputs.run == 'true'
+    name: Non-activating Nix pilot (${{ matrix.system }})
+    needs:
+      - nix-pilot-path-filter
+      - static-checks
+      - pre-commit
+      - actions-security
+      - secret-history
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            system: x86_64-linux
+            arch: x86_64
+          - os: macos-26
+            system: aarch64-darwin
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install checksum-pinned Nix and run non-activating checks
+        shell: bash
+        env:
+          PILOT_ARCH: ${{ matrix.arch }}
+          PILOT_SYSTEM: ${{ matrix.system }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$PILOT_ARCH"
+
+          installer="$RUNNER_TEMP/nix-install"
+          curl --proto '=https' --tlsv1.2 --fail --location --retry 3 \
+            https://releases.nixos.org/nix/nix-2.35.6/install \
+            --output "$installer"
+          expected_sha256=6f7bf206efb54cd4941fb274930dbc74fdfc16fcb06757ef261c8d7d69cfd60e
+          if command -v sha256sum >/dev/null 2>&1; then
+            actual_sha256="$(sha256sum "$installer" | cut -d ' ' -f 1)"
+          else
+            actual_sha256="$(shasum -a 256 "$installer" | cut -d ' ' -f 1)"
+          fi
+          test "$actual_sha256" = "$expected_sha256"
+
+          sh "$installer" --daemon --yes
+          . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+
+          export HOME="$RUNNER_TEMP/nix-pilot-home"
+          export XDG_CONFIG_HOME="$HOME/.config"
+          export NIX_CONFIG='experimental-features = nix-command flakes'
+          mkdir -p "$HOME" "$XDG_CONFIG_HOME"
+          nix --version
+          nix flake check --no-build --all-systems
+          nix flake check --print-build-logs
+          bash scripts/ci/test-nix-pilot-nonactivation.sh "$PILOT_SYSTEM"
