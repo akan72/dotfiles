@@ -60,7 +60,7 @@ require("lazy").setup({
     -- Fuzzyfinder (load on its keys / :Telescope)
     {
         'nvim-telescope/telescope.nvim',
-        tag = '0.1.1',
+        tag = '0.1.8',
         dependencies = { 'nvim-lua/plenary.nvim' },
         cmd = 'Telescope',
         keys = { '<C-p>', '<leader>pf', '<leader>ps', '<leader>vh' },
