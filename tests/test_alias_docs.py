@@ -1,6 +1,7 @@
 import contextlib
 import importlib.util
 import io
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -15,6 +16,22 @@ spec.loader.exec_module(docs)
 
 
 class AliasDocsTest(unittest.TestCase):
+    def test_tmux_bootstrap_sees_selected_binary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            tmux = home / "homebrew" / "tmux"
+            system = home / "system"
+            env = {"PATH": str(system)}
+
+            def check_path(*args, env, **kwargs):
+                lookup = Path(env["PATH"].split(os.pathsep)[0]) / "tmux"
+                self.assertEqual(tmux, lookup.readlink())
+                return "C-a\n" if args[3] == "show-options" else ""
+
+            with patch.object(docs.shutil, "which", return_value=tmux):
+                with patch.object(docs, "run", side_effect=check_path):
+                    self.assertIn(("Prefix", "C-a"), docs.tmux_rows(home, env))
+
     def test_runtime_sources(self):
         rows = docs.collect()
         expected = {

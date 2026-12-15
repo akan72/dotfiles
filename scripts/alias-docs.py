@@ -93,10 +93,13 @@ def shell_rows(home, env):
 def tmux_rows(home, env):
     tmux = shutil.which("tmux")
     socket = home / "tmux"
+    bin_dir = home / "tmux-bin"
+    bin_dir.mkdir()
+    (bin_dir / "tmux").symlink_to(tmux)
+    tmux_env = dict(env, TERM="xterm-256color", PATH=f"{bin_dir}:{env['PATH']}")
 
     def command(*args, **kwargs):
-        return run(tmux, "-S", socket, *args, env=dict(env, TERM="xterm-256color"),
-                   **kwargs)
+        return run(tmux, "-S", socket, *args, env=tmux_env, **kwargs)
 
     try:
         command("-f", os.devnull, "new-session", "-d", "-s", "aliases", "sleep 120")
