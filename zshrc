@@ -62,7 +62,7 @@ export NVM_DIR="$HOME/.nvm"
 alias snowsql=/Applications/SnowSQL.app/Contents/MacOS/snowsql
 
 # .zsh syntax highlighting (installed via brew on macOS, may be missing elsewhere)
-if [ -f /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
+if [ "${DOTFILES_ALIAS_DOCS:-}" != 1 ] && [ -f /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
   source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 fi
 

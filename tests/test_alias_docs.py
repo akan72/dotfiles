@@ -33,7 +33,11 @@ class AliasDocsTest(unittest.TestCase):
                     self.assertIn(("Prefix", "C-a"), docs.tmux_rows(home, env))
 
     def test_runtime_sources(self):
-        rows = docs.collect()
+        with tempfile.TemporaryDirectory() as directory:
+            host_bin = Path(directory)
+            (host_bin / "lsd").symlink_to(docs.shutil.which("true"))
+            with patch.dict(os.environ, {"PATH": f"{host_bin}{os.pathsep}{os.environ['PATH']}"}):
+                rows = docs.collect()
         expected = {
             "Bash and Zsh aliases": ("gl", "git log --reverse -n 10"),
             "Bash aliases": ("ls", "lsd -al (with lsd)"),
@@ -52,6 +56,7 @@ class AliasDocsTest(unittest.TestCase):
         for section, row in expected.items():
             with self.subTest(section=section):
                 self.assertIn(row, rows[section])
+        self.assertNotIn(("ls", "lsd -al"), rows["Bash and Zsh aliases"])
         self.assertTrue(any(key.endswith(": s") and "'Stage'" in action
                             for key, action in rows["Neovim: Fugitive status"]))
         self.assertTrue(rows["iTerm2: Global"])

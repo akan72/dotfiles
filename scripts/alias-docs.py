@@ -31,9 +31,15 @@ def run(*args, env, cwd=ROOT, input=None, allowed=(0,)):
 def shell_rows(home, env):
     fake_bin = home / "bin"
     fake_bin.mkdir()
+    for program in ("awk", "cat", "chmod", "cut", "diff", "dirname", "git", "grep",
+                    "head", "id", "ls", "mkdir", "rm", "sed", "sort", "stty", "tee",
+                    "tr", "tty", "uname", "wc"):
+        path = shutil.which(program, path=os.defpath)
+        if path:
+            (fake_bin / program).symlink_to(path)
     zsh_cache = home / "zsh-cache"
     zsh_cache.mkdir()
-    shell_env = dict(env, PATH=f"{fake_bin}:{os.defpath}", TERM="xterm-256color",
+    shell_env = dict(env, PATH=str(fake_bin), TERM="xterm-256color", DOTFILES_ALIAS_DOCS="1",
                      ZSH_DISABLE_COMPFIX="true", ZSH_CACHE_DIR=str(zsh_cache))
 
     def aliases(program, startup):
