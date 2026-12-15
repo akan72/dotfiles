@@ -87,12 +87,12 @@ def shell_rows(home, env):
                 result[f"{shell.title()} aliases"].append((key, optional + " (with lsd)"))
 
     zsh = shutil.which("zsh")
-    baseline = run(zsh, "-f", "-c", "bindkey -e; bindkey", env=shell_env).splitlines()
-    current = run(zsh, "-f", "-c", scripts["zsh"][-1].replace("; alias -L", "; bindkey"),
+    baseline = run(zsh, "-f", "-c", "bindkey -e; bindkey -L", env=shell_env).splitlines()
+    current = run(zsh, "-f", "-c", scripts["zsh"][-1].replace("; alias -L", "; bindkey -L"),
                   env=shell_env).splitlines()
     for binding in set(current) - set(baseline):
-        key, widget = binding.rsplit(" ", 1)
-        result["Zsh widgets"].append((key.strip('"'), widget))
+        _, *flags, key, action = shlex.split(binding)
+        result["Zsh widgets"].append((key, f"macro: {action}" if "-s" in flags else action))
     return result
 
 

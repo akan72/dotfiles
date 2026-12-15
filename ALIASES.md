@@ -104,7 +104,7 @@ s select, o operator-pending, c command-line, t terminal, l lang.
 ## Zsh widgets
 
 - ` ` — `magic-space`
-- `!"-"~` — `self-insert`
+- `!-~` — `self-insert`
 - `^[,` — `_history-complete-newer`
 - `^[/` — `_history-complete-older`
 - `^[[1;5C` — `forward-word`
@@ -120,7 +120,7 @@ s select, o operator-pending, c command-line, t terminal, l lang.
 - `^[beginline` — `beginning-of-line`
 - `^[end` — `forward-word`
 - `^[endline` — `end-of-line`
-- `^[l" "^Q` — `ls^J"`
+- `^[l` — `macro: ^Q ls^J`
 - `^[m` — `copy-prev-shell-word`
 - `^[OA` — `up-line-or-beginning-search`
 - `^[OB` — `down-line-or-beginning-search`

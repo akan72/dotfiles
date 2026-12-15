@@ -57,6 +57,7 @@ class AliasDocsTest(unittest.TestCase):
             with self.subTest(section=section):
                 self.assertIn(row, rows[section])
         self.assertNotIn(("ls", "lsd -al"), rows["Bash and Zsh aliases"])
+        self.assertIn(("^[l", "macro: ^Q ls^J"), rows["Zsh widgets"])
         self.assertTrue(any(key.endswith(": s") and "'Stage'" in action
                             for key, action in rows["Neovim: Fugitive status"]))
         self.assertTrue(rows["iTerm2: Global"])
