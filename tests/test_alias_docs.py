@@ -64,7 +64,14 @@ class AliasDocsTest(unittest.TestCase):
         self.assertEqual([], rows["Git aliases"])
         generated = docs.render(rows)
         self.assertNotIn("alias-docs-", generated)
-        self.assertLessEqual(max(map(len, generated.splitlines())), 78)
+        for line in generated.splitlines():
+            if len(line) > 78:
+                self.assertTrue(line.startswith("  `") or line.endswith("` —"), line)
+
+    def test_long_action_stays_in_one_code_span(self):
+        action = ":" + ("a" * 63) + ".get() && echo done"
+        generated = docs.render({"Neovim: Global mappings": [("n: <F1>", action)]})
+        self.assertIn(f"- `n: <F1>` —\n  `{action}`\n", generated)
 
     def test_check_reports_stale_without_writing(self):
         rows = {"Git aliases": [("example", "status")], "tmux": [("Prefix", "C-a")]}

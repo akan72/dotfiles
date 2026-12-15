@@ -13,7 +13,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import textwrap
 
 sys.dont_write_bytecode = True
 from alias_docs_deps import ROOT, git_env, prepare
@@ -249,8 +248,11 @@ def render(rows):
         if not entries:
             sections.append("None configured.")
         for key, action in sorted(set(entries), key=lambda item: (item[0].lower(), item)):
-            sections.append(textwrap.fill(f"- {code(key)} — {code(action)}", width=78,
-                                          subsequent_indent="  ", break_on_hyphens=False))
+            label, value = f"- {code(key)} —", code(action)
+            if len(label) + 1 + len(value) <= 78:
+                sections.append(f"{label} {value}")
+            else:
+                sections.extend((label, f"  {value}"))
         sections.append("")
     return "\n".join(sections)
 

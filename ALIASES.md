@@ -22,8 +22,8 @@ s select, o operator-pending, c command-line, t terminal, l lang.
 - `dbtr` — `dbt run`
 - `dc` — `docker compose`
 - `dcup` — `docker compose up`
-- `docker_rmi_dangling` — `docker rmi $(docker images -qa -f "dangling=true")
-  -f`
+- `docker_rmi_dangling` —
+  `docker rmi $(docker images -qa -f "dangling=true") -f`
 - `docs` — `dbt docs generate; dbt docs serve`
 - `dsp` — `docker system prune --all --force`
 - `g` — `git status`
@@ -82,8 +82,8 @@ s select, o operator-pending, c command-line, t terminal, l lang.
 - `cp` — `nocorrect cp`
 - `egrep` — `grep -E`
 - `fgrep` — `grep -F`
-- `grep` — `grep --color=auto
-  --exclude-dir={.bzr,CVS,.git,.hg,.svn,.idea,.tox,.venv,venv}`
+- `grep` —
+  `grep --color=auto --exclude-dir={.bzr,CVS,.git,.hg,.svn,.idea,.tox,.venv,venv}`
 - `history` — `omz_history -f`
 - `l` — `ls -lah`
 - `la` — `ls -lAh`
@@ -242,8 +242,8 @@ None configured.
 - `n: -` — `:<C-U>execute <SID>Do('Toggle',0)<CR>`
 - `n: .` — `:<C-U> <C-R>=<SID>StageArgs(0)<CR><Home>`
 - `n: <2-LeftMouse>` — `:<C-U>exe <SID>GF("edit")<CR>`
-- `n: <C-N>` — `:exe <SID>NextItem(v:count1)|echohl WarningMsg|echo "CTRL-N is
-  deprecated in favor of )"|echohl NONE<CR>`
+- `n: <C-N>` —
+  `:exe <SID>NextItem(v:count1)|echohl WarningMsg|echo "CTRL-N is deprecated in favor of )"|echohl NONE<CR>`
 - `n: <C-W><C-F>` — `<SID>:sfind <Plug><lt>cfile><CR>`
 - `n: <C-W>f` — `<SID>:sfind <Plug><lt>cfile><CR>`
 - `n: <C-W>gf` — `<SID>:tabfind <Plug><lt>cfile><CR>`
@@ -266,8 +266,8 @@ None configured.
 - `n: ]c` — `:<C-U>exe <SID>NextHunk(v:count1)<CR>`
 - `n: ]m` — `:<C-U>exe <SID>NextFile(v:count1)<CR>`
 - `n: a` — `:<C-U>execute <SID>Do('Toggle',0)<CR>`
-- `n: C` — `:<C-U>exe 'Gedit ' .
-  <SID>fnameescape(<SID>ContainingCommit())<CR>`
+- `n: C` —
+  `:<C-U>exe 'Gedit ' . <SID>fnameescape(<SID>ContainingCommit())<CR>`
 - `n: c<CR>` — `:Git commit<CR>`
 - `n: c<Space>` — `:Git commit `
 - `n: c?` — `:<C-U>help fugitive_c<CR>`
@@ -278,9 +278,8 @@ None configured.
 - `n: cb?` — `:<C-U>help fugitive_cb<CR>`
 - `n: cc` — `:<C-U>Git commit<CR>`
 - `n: ce` — `:<C-U>Git commit --amend --no-edit<CR>`
-- `n: cF` — `:<C-U>|Git -c sequence.editor=true rebase --interactive
-  --autosquash<C-R>=<SID>RebaseArgument()<CR><Home>Git commit
-  --fixup=<C-R>=<SID>SquashArgument()<CR>`
+- `n: cF` —
+  `:<C-U>|Git -c sequence.editor=true rebase --interactive --autosquash<C-R>=<SID>RebaseArgument()<CR><Home>Git commit --fixup=<C-R>=<SID>SquashArgument()<CR>`
 - `n: cf` — `:<C-U>Git commit --fixup=<C-R>=<SID>SquashArgument()<CR>`
 - `n: cm<CR>` — `:Git merge<CR>`
 - `n: cm<Space>` — `:Git merge `
@@ -289,9 +288,8 @@ None configured.
 - `n: co<CR>` — `:Git checkout<CR>`
 - `n: co<Space>` — `:Git checkout `
 - `n: co?` — `:<C-U>help fugitive_co<CR>`
-- `n: coo` — `:<C-U>Git checkout <C-R>=substitute(<SID>SquashArgument(),"^$",g
-  et(<SID>TempState(),"filetype","") ==# "git" ? expand("<lt>cfile>") :
-  "","")<CR> --<CR>`
+- `n: coo` —
+  `:<C-U>Git checkout <C-R>=substitute(<SID>SquashArgument(),"^$",get(<SID>TempState(),"filetype","") ==# "git" ? expand("<lt>cfile>") : "","")<CR> --<CR>`
 - `n: cp` — `:<C-U>echoerr 'Use gC'<CR>`
 - `n: cr<CR>` — `:Git revert<CR>`
 - `n: cr<Space>` — `:Git revert `
@@ -299,14 +297,13 @@ None configured.
 - `n: cRa` — `:<C-U>Git commit --reset-author --amend<CR>`
 - `n: crc` — `:<C-U>Git revert <C-R>=<SID>SquashArgument()<CR><CR>`
 - `n: cRe` — `:<C-U>Git commit --reset-author --amend --no-edit<CR>`
-- `n: crn` — `:<C-U>Git revert --no-commit
-  <C-R>=<SID>SquashArgument()<CR><CR>`
+- `n: crn` —
+  `:<C-U>Git revert --no-commit <C-R>=<SID>SquashArgument()<CR><CR>`
 - `n: cRw` — `:<C-U>Git commit --reset-author --amend --only<CR>`
-- `n: cS` — `:<C-U>|Git -c sequence.editor=true rebase --interactive
-  --autosquash<C-R>=<SID>RebaseArgument()<CR><Home>Git commit --no-edit
-  --squash=<C-R>=<SID>SquashArgument()<CR>`
-- `n: cs` — `:<C-U>Git commit --no-edit
-  --squash=<C-R>=<SID>SquashArgument()<CR>`
+- `n: cS` —
+  `:<C-U>|Git -c sequence.editor=true rebase --interactive --autosquash<C-R>=<SID>RebaseArgument()<CR><Home>Git commit --no-edit --squash=<C-R>=<SID>SquashArgument()<CR>`
+- `n: cs` —
+  `:<C-U>Git commit --no-edit --squash=<C-R>=<SID>SquashArgument()<CR>`
 - `n: cv<CR>` — `:tab Git commit -v<CR>`
 - `n: cv<Space>` — `:tab Git commit -v `
 - `n: cva` — `:<C-U>tab Git commit -v --amend<CR>`
@@ -316,18 +313,18 @@ None configured.
 - `n: cz<Space>` — `:Git stash `
 - `n: cz?` — `:<C-U>help fugitive_cz<CR>`
 - `n: czA` — `:<C-U>Git stash apply --quiet stash@{<C-R>=v:count<CR>}<CR>`
-- `n: cza` — `:<C-U>Git stash apply --quiet --index
-  stash@{<C-R>=v:count<CR>}<CR>`
+- `n: cza` —
+  `:<C-U>Git stash apply --quiet --index stash@{<C-R>=v:count<CR>}<CR>`
 - `n: czP` — `:<C-U>Git stash pop --quiet stash@{<C-R>=v:count<CR>}<CR>`
-- `n: czp` — `:<C-U>Git stash pop --quiet --index
-  stash@{<C-R>=v:count<CR>}<CR>`
+- `n: czp` —
+  `:<C-U>Git stash pop --quiet --index stash@{<C-R>=v:count<CR>}<CR>`
 - `n: czs` — `:<C-U>Git stash push --staged<CR>`
-- `n: czv` — `:<C-U>exe "Gedit" fugitive#RevParse("stash@{" . v:count .
-  "}")<CR>`
-- `n: czw` — `:<C-U>Git stash push --keep-index<C-R>=v:count > 1 ? " --all" :
-  v:count ? " --include-untracked" : ""<CR><CR>`
-- `n: czz` — `:<C-U>Git stash push <C-R>=v:count > 1 ? " --all" : v:count ? "
-  --include-untracked" : ""<CR><CR>`
+- `n: czv` —
+  `:<C-U>exe "Gedit" fugitive#RevParse("stash@{" . v:count . "}")<CR>`
+- `n: czw` —
+  `:<C-U>Git stash push --keep-index<C-R>=v:count > 1 ? " --all" : v:count ? " --include-untracked" : ""<CR><CR>`
+- `n: czz` —
+  `:<C-U>Git stash push <C-R>=v:count > 1 ? " --all" : v:count ? " --include-untracked" : ""<CR><CR>`
 - `n: D` — `:echoerr 'fugitive: D has been removed in favor of dd'<CR>`
 - `n: d?` — `:<C-U>help fugitive_d<CR>`
 - `n: dd` — `:<C-U>execute <SID>StageDiff('Gdiffsplit')<CR>`
@@ -337,15 +334,15 @@ None configured.
 - `n: ds` — `:<C-U>execute <SID>StageDiff('Ghdiffsplit')<CR>`
 - `n: dv` — `:<C-U>execute <SID>StageDiff('Gvdiffsplit')<CR>`
 - `n: g?` — `:<C-U>help fugitive-map<CR>`
-- `n: gC` — `:<C-U>exe 'Gpedit ' .
-  <SID>fnameescape(<SID>ContainingCommit())<CR>`
-- `n: gc` — `:<C-U>exe 'Gpedit ' .
-  <SID>fnameescape(<SID>ContainingCommit())<CR>`
+- `n: gC` —
+  `:<C-U>exe 'Gpedit ' . <SID>fnameescape(<SID>ContainingCommit())<CR>`
+- `n: gc` —
+  `:<C-U>exe 'Gpedit ' . <SID>fnameescape(<SID>ContainingCommit())<CR>`
 - `n: gf` — `<SID>:find <Plug><lt>cfile><CR>`
-- `n: gI` — `:<C-U>execute <SID>StageIgnore(line('.'), line('.'),
-  v:count)<CR>`
-- `n: gi` — `:<C-U>exe 'Gsplit' (v:count ? '.gitignore' :
-  '.git/info/exclude')<CR>`
+- `n: gI` —
+  `:<C-U>execute <SID>StageIgnore(line('.'), line('.'), v:count)<CR>`
+- `n: gi` —
+  `:<C-U>exe 'Gsplit' (v:count ? '.gitignore' : '.git/info/exclude')<CR>`
 - `n: gO` — `:<C-U>exe <SID>GF("vsplit")<CR>`
 - `n: gP` — `:<C-U>exe <SID>StageJump(v:count, 'Unpulled')<CR>`
 - `n: gp` — `:<C-U>exe <SID>StageJump(v:count, 'Unpushed')<CR>`
@@ -362,41 +359,40 @@ None configured.
 - `n: O` — `:<C-U>exe <SID>GF("tabedit")<CR>`
 - `n: o` — `:<C-U>exe <SID>GF("split")<CR>`
 - `n: P` — `:<C-U>execute <SID>StagePatch(line('.'),line('.')+v:count1-1)<CR>`
-- `n: p` — `:<C-U>if v:count|silent exe <SID>GF('pedit')|else|echoerr 'Use =
-  for inline diff, P for :Git add/reset --patch, 1p for :pedit'|endif<CR>`
-- `n: R` — `:echohl WarningMsg|echo 'Reloading is automatic.  Use :e to
-  force'|echohl NONE<CR>`
+- `n: p` —
+  `:<C-U>if v:count|silent exe <SID>GF('pedit')|else|echoerr 'Use = for inline diff, P for :Git add/reset --patch, 1p for :pedit'|endif<CR>`
+- `n: R` —
+  `:echohl WarningMsg|echo 'Reloading is automatic.  Use :e to force'|echohl NONE<CR>`
 - `n: r<CR>` — `:Git rebase<CR>`
 - `n: r<Space>` — `:Git rebase `
 - `n: r?` — `:<C-U>help fugitive_r<CR>`
 - `n: ra` — `:<C-U>Git rebase --abort<CR>`
-- `n: rd` — `:<C-U>Git rebase
-  --interactive<C-R>=<SID>RebaseArgument()<CR>|s/^pick/drop/e<CR>`
+- `n: rd` —
+  `:<C-U>Git rebase --interactive<C-R>=<SID>RebaseArgument()<CR>|s/^pick/drop/e<CR>`
 - `n: re` — `:<C-U>Git rebase --edit-todo<CR>`
-- `n: rf` — `:<C-U>Git -c sequence.editor=true rebase --interactive
-  --autosquash<C-R>=<SID>RebaseArgument()<CR><CR>`
-- `n: ri` — `:<C-U>Git rebase
-  --interactive<C-R>=<SID>RebaseArgument()<CR><CR>`
-- `n: rk` — `:<C-U>Git rebase
-  --interactive<C-R>=<SID>RebaseArgument()<CR>|s/^pick/drop/e<CR>`
-- `n: rm` — `:<C-U>Git rebase
-  --interactive<C-R>=<SID>RebaseArgument()<CR>|s/^pick/edit/e<CR>`
+- `n: rf` —
+  `:<C-U>Git -c sequence.editor=true rebase --interactive --autosquash<C-R>=<SID>RebaseArgument()<CR><CR>`
+- `n: ri` —
+  `:<C-U>Git rebase --interactive<C-R>=<SID>RebaseArgument()<CR><CR>`
+- `n: rk` —
+  `:<C-U>Git rebase --interactive<C-R>=<SID>RebaseArgument()<CR>|s/^pick/drop/e<CR>`
+- `n: rm` —
+  `:<C-U>Git rebase --interactive<C-R>=<SID>RebaseArgument()<CR>|s/^pick/edit/e<CR>`
 - `n: rp` — `:<C-U>Git rebase --interactive @{push}<CR>`
 - `n: rr` — `:<C-U>Git rebase --continue<CR>`
 - `n: rs` — `:<C-U>Git rebase --skip<CR>`
 - `n: ru` — `:<C-U>Git rebase --interactive @{upstream}<CR>`
-- `n: rw` — `:<C-U>Git rebase
-  --interactive<C-R>=<SID>RebaseArgument()<CR>|s/^pick/reword/e<CR>`
-- `n: rx` — `:<C-U>Git rebase
-  --interactive<C-R>=<SID>RebaseArgument()<CR>|s/^pick/drop/e<CR>`
+- `n: rw` —
+  `:<C-U>Git rebase --interactive<C-R>=<SID>RebaseArgument()<CR>|s/^pick/reword/e<CR>`
+- `n: rx` —
+  `:<C-U>Git rebase --interactive<C-R>=<SID>RebaseArgument()<CR>|s/^pick/drop/e<CR>`
 - `n: S` — `:<C-U>echoerr "Use gO"<CR>`
 - `n: s` — `:<C-U>execute <SID>Do('Stage',0)<CR>`
 - `n: U` — `:<C-U>Git reset -q<CR>`
 - `n: u` — `:<C-U>execute <SID>Do('Unstage',0)<CR>`
 - `n: X` — `:<C-U>execute <SID>StageDelete(line('.'), 0, v:count)<CR>`
-- `n: ~` — `:<C-U>exe 'Gedit ' .
-  <SID>fnameescape(<SID>ContainingCommit().'~'.v:count1.<SID>Relative(':'))<CR
-  >`
+- `n: ~` —
+  `:<C-U>exe 'Gedit ' . <SID>fnameescape(<SID>ContainingCommit().'~'.v:count1.<SID>Relative(':'))<CR>`
 - `o: #` — `<SID>PatchSearchExpr(1)`
 - `o: (` — `:<C-U>exe <SID>PreviousItem(v:count1)<CR>`
 - `o: )` — `:<C-U>exe <SID>NextItem(v:count1)<CR>`
@@ -427,13 +423,13 @@ None configured.
 - `x: *` — `<SID>PatchSearchExpr(0)`
 - `x: -` — `:<C-U>execute <SID>Do('Toggle',1)<CR>`
 - `x: .` — `:<C-U> <C-R>=<SID>StageArgs(1)<CR><Home>`
-- `x: <lt>` — `:<C-U>execute <SID>StageInline('hide',
-  line("'<lt>"),line("'>")-line("'<lt>")+1)<CR>`
+- `x: <lt>` —
+  `:<C-U>execute <SID>StageInline('hide',  line("'<lt>"),line("'>")-line("'<lt>")+1)<CR>`
 - `x: <Space>hs` — `<Plug>(GitGutterStageHunk)`
-- `x: =` — `:<C-U>execute
-  <SID>StageInline('toggle',line("'<lt>"),line("'>")-line("'<lt>")+1)<CR>`
-- `x: >` — `:<C-U>execute <SID>StageInline('show',
-  line("'<lt>"),line("'>")-line("'<lt>")+1)<CR>`
+- `x: =` —
+  `:<C-U>execute <SID>StageInline('toggle',line("'<lt>"),line("'>")-line("'<lt>")+1)<CR>`
+- `x: >` —
+  `:<C-U>execute <SID>StageInline('show',  line("'<lt>"),line("'>")-line("'<lt>")+1)<CR>`
 - `x: [/` — `:<C-U>exe 'normal! gv'|exe <SID>PreviousFile(v:count1)<CR>`
 - `x: [[` — `:<C-U>exe 'normal! gv'|exe <SID>PreviousSection(v:count1)<CR>`
 - `x: []` — `:<C-U>exe 'normal! gv'|exe <SID>PreviousSectionEnd(v:count1)<CR>`
@@ -445,21 +441,21 @@ None configured.
 - `x: ]c` — `:<C-U>exe 'normal! gv'|exe <SID>NextHunk(v:count1)<CR>`
 - `x: ]m` — `:<C-U>exe 'normal! gv'|exe <SID>NextFile(v:count1)<CR>`
 - `x: ac` — `<Plug>(GitGutterTextObjectOuterVisual)`
-- `x: gI` — `:<C-U>execute <SID>StageIgnore(line("'<lt>"), line("'>"),
-  v:count)<CR>`
-- `x: gi` — `:<C-U>exe 'Gsplit' (v:count ? '.gitignore' :
-  '.git/info/exclude')<CR>`
-- `x: gP` — `:<C-U>exe 'normal! gv'|exe <SID>StageJump(v:count,
-  'Unpulled')<CR>`
-- `x: gp` — `:<C-U>exe 'normal! gv'|exe <SID>StageJump(v:count,
-  'Unpushed')<CR>`
-- `x: gr` — `:<C-U>exe 'normal! gv'|exe <SID>StageJump(v:count,
-  'Rebasing')<CR>`
+- `x: gI` —
+  `:<C-U>execute <SID>StageIgnore(line("'<lt>"), line("'>"), v:count)<CR>`
+- `x: gi` —
+  `:<C-U>exe 'Gsplit' (v:count ? '.gitignore' : '.git/info/exclude')<CR>`
+- `x: gP` —
+  `:<C-U>exe 'normal! gv'|exe <SID>StageJump(v:count, 'Unpulled')<CR>`
+- `x: gp` —
+  `:<C-U>exe 'normal! gv'|exe <SID>StageJump(v:count, 'Unpushed')<CR>`
+- `x: gr` —
+  `:<C-U>exe 'normal! gv'|exe <SID>StageJump(v:count, 'Rebasing')<CR>`
 - `x: gs` — `:<C-U>exe 'normal! gv'|exe <SID>StageJump(v:count, 'Staged')<CR>`
-- `x: gU` — `:<C-U>exe 'normal! gv'|exe <SID>StageJump(v:count, 'Unstaged',
-  'Untracked')<CR>`
-- `x: gu` — `:<C-U>exe 'normal! gv'|exe <SID>StageJump(v:count, 'Untracked',
-  'Unstaged')<CR>`
+- `x: gU` —
+  `:<C-U>exe 'normal! gv'|exe <SID>StageJump(v:count, 'Unstaged', 'Untracked')<CR>`
+- `x: gu` —
+  `:<C-U>exe 'normal! gv'|exe <SID>StageJump(v:count, 'Untracked', 'Unstaged')<CR>`
 - `x: g|` — `:<C-U>echoerr 'Changed to X'<CR>`
 - `x: I` — `:<C-U>execute <SID>StagePatch(line("'<lt>"),line("'>"))<CR>`
 - `x: ic` — `<Plug>(GitGutterTextObjectInnerVisual)`
@@ -469,8 +465,8 @@ None configured.
 - `x: p` — `:<C-U>execute <SID>StagePatch(line("'<lt>"),line("'>"))<CR>`
 - `x: s` — `:<C-U>execute <SID>Do('Stage',1)<CR>`
 - `x: u` — `:<C-U>execute <SID>Do('Unstage',1)<CR>`
-- `x: X` — `:<C-U>execute <SID>StageDelete(line("'<lt>"), line("'>"),
-  v:count)<CR>`
+- `x: X` —
+  `:<C-U>execute <SID>StageDelete(line("'<lt>"), line("'>"), v:count)<CR>`
 
 ## Neovim: LSP attach
 
