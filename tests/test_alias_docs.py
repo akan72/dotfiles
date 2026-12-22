@@ -64,6 +64,7 @@ class AliasDocsTest(unittest.TestCase):
         self.assertEqual([], rows["Git aliases"])
         generated = docs.render(rows)
         self.assertNotIn("alias-docs-", generated)
+        self.assertNotIn("<SNR>", generated)
         for line in generated.splitlines():
             if len(line) > 78:
                 self.assertTrue(line.startswith("  `") or line.endswith("` —"), line)

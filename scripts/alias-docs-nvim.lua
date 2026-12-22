@@ -27,7 +27,9 @@ local function capture(scope, bufnr, baseline)
             local mode = map.mode == " " and "n/v/o" or map.mode == "!" and "i/c" or map.mode
             local rhs = action(map)
             local key = table.concat({ mode, map.lhs, rhs }, "\0")
-            if not seen[key] and not baseline[key] and not map.lhs:lower():match("^<plug>") then
+            -- <SNR> numbers count sourced scripts, so they change without any binding changing.
+            local internal = map.lhs:lower():match("^<plug>") or map.lhs:match("^<SNR>")
+            if not seen[key] and not baseline[key] and not internal then
                 rows[#rows + 1] = { scope, mode, map.lhs, rhs }
             end
             seen[key] = true

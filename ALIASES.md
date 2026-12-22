@@ -178,7 +178,6 @@ None configured.
 - `n: <CR>` — `o<Esc>S<Esc>`
 - `n: <S-CR>` — `O<Esc>S<Esc>`
 - `n: <S-Tab>` — `<lt><lt>`
-- `n: <SNR>91_:` — `:<C-U><C-R>=v:count ? v:count : ''<CR>`
 - `n: <Space>0` — `<Cmd>BufferLineGoToBuffer -1<CR>`
 - `n: <Space>1` — `<Cmd>BufferLineGoToBuffer1<CR>`
 - `n: <Space>2` — `<Cmd>BufferLineGoToBuffer2<CR>`
