@@ -92,3 +92,21 @@ session links. The first existing settings file is retained as
 - [Setup and restart verification](docs/mac-mini-setup-guide.md)
 - [Tailscale SSH architecture](docs/tailscale-ssh.md)
 - [Personal/work GitHub authentication](docs/github-auth.md)
+
+## Aliases and keybindings
+
+Open [ALIASES.md](ALIASES.md) in your terminal with `less ALIASES.md` or
+`nvim ALIASES.md`. Regenerate it from the repository root when you change a
+binding:
+
+```sh
+python3 scripts/alias-docs.py
+python3 scripts/alias-docs.py --check
+```
+
+The generator needs Python 3.9+, Git, Bash, Zsh, tmux, and the Neovim release
+pinned in `assimilate.sh` on your PATH. The first run fetches the public plugin
+commits pinned by this checkout (including TPM); later runs reuse the download
+cache. It does not read your live shell, editor, tmux configuration, or plugins.
+Stage `ALIASES.md` with your changes. `pre-commit install` enables the local
+staleness check; CI checks it too.

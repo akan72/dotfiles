@@ -7,3 +7,11 @@ repos:
     hooks:
       # Scans staged changes for secrets before they can be committed.
       - id: gitleaks
+  - repo: local
+    hooks:
+      - id: alias-docs
+        name: Check generated alias and keybinding reference
+        entry: python3 scripts/alias-docs.py --check
+        language: system
+        pass_filenames: false
+        files: '^(ALIASES\.md|assimilate\.sh|bash_profile|bashrc|shared\.sh|zshrc|tmux\.conf|tmux-powerline/|gitconfig|nvim/|ghostty/|zed/|hammerspoon/|iterm2/|scripts/alias[-_]docs[.-_])'

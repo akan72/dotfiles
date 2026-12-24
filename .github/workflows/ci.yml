@@ -58,10 +58,45 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Detect alias reference inputs
+        id: alias-docs-inputs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          inputs=(
+            ALIASES.md assimilate.sh bash_profile bashrc shared.sh zshrc tmux.conf
+            tmux-powerline gitconfig nvim ghostty zed hammerspoon iterm2
+            'scripts/alias*docs*' tests/test_alias_docs.py
+            .pre-commit-config.yaml .github/workflows/ci.yml
+          )
+          if git rev-parse --verify --quiet "${BASE}^{commit}" >/dev/null &&
+             git diff --quiet "$BASE" HEAD -- "${inputs[@]}"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install alias reference tools
+        if: steps.alias-docs-inputs.outputs.changed == 'true'
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes tmux zsh
+          version=$(sed -nE 's/^NVIM_VERSION=([0-9.]+)$/\1/p' assimilate.sh)
+          sha=$(sed -nE 's/^NVIM_SHA256=([0-9a-f]{64})$/\1/p' assimilate.sh)
+          archive="$RUNNER_TEMP/nvim-linux-x86_64.tar.gz"
+          curl -fsSL "https://github.com/neovim/neovim/releases/download/v${version}/nvim-linux-x86_64.tar.gz" -o "$archive"
+          printf '%s  %s\n' "$sha" "$archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+      - name: Test alias reference generator
+        if: steps.alias-docs-inputs.outputs.changed == 'true'
+        run: python3 -B -m unittest discover -s tests -p test_alias_docs.py
       - name: Install pre-commit
         run: python3 -m pip install --user pre-commit==4.6.2
       - name: Run repository hooks
+        env:
+          SKIP: ${{ steps.alias-docs-inputs.outputs.changed == 'false' && 'alias-docs' || '' }}
         run: python3 -m pre_commit run --all-files --show-diff-on-failure
 
   actions-security:

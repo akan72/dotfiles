@@ -37,12 +37,12 @@ _prepend_path() {
   unset _prepend_path_remaining
 }
 
-_prepend_path "/usr/local/bin"                          # Homebrew (Intel)
-_prepend_path "/opt/homebrew/bin"                       # Homebrew (ARM/M1)
-# Postgres — guarded so shells without Homebrew (e.g. the Linux dev box) don't
-# error on every startup
-if command -v brew >/dev/null 2>&1; then
-  _prepend_path "$(brew --prefix postgresql@17)/bin"
+if [ "${DOTFILES_ALIAS_DOCS:-}" != 1 ]; then
+  _prepend_path "/usr/local/bin"                        # Homebrew (Intel)
+  _prepend_path "/opt/homebrew/bin"                     # Homebrew (ARM/M1)
+  if command -v brew >/dev/null 2>&1; then
+    _prepend_path "$(brew --prefix postgresql@17)/bin"
+  fi
 fi
 _prepend_path "$HOME/.yarn/bin"                         # Yarn global bins
 _prepend_path "$HOME/.config/yarn/global/node_modules/.bin"
