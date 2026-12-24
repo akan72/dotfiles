@@ -2,7 +2,7 @@
 
 This is Phase 1 evaluation for [issue #48](https://github.com/akan72/dotfiles/issues/48), against current main at e4193e0214b37d8ac661b98d009effb4c900c982. The work stops at package evaluation/build evidence: it adds no Home Manager or nix-darwin modules, profile install, activation, host configuration change, or replacement of the existing bootstrap.
 
-**Decision: stop here; do not migrate or activate.** The pilot establishes package and Linux runtime evidence, not that issue #48's security invariants, editor behavior, stateful settings, recovery, or native Apple Silicon builds are preserved.
+**Decision: stop here; do not migrate or activate.** The pilot establishes package and runtime evidence on Linux and on a hosted Apple Silicon runner, not that issue #48's security invariants, editor behavior, stateful settings, or recovery are preserved.
 
 ## Baseline and candidate scope
 
@@ -56,13 +56,13 @@ Of the 21 Neovim plugin sources, three exposed sourceRev commit IDs exactly matc
 
 With Nix 2.35.6 and the locked Nixpkgs revision above, the x86_64-linux aggregate pilot output closure measured 3.5 GiB using nix path-info --closure-size --human-readable. This is the closure for the available pilot package links and their store references; the absent TPM candidate is excluded. It is not a measured host disk delta, download size, Darwin closure, or Homebrew comparison.
 
-Darwin aarch64 evaluation passed on the Linux VM, but no Darwin derivation was built there. In [Actions run 46683422990](https://github.com/akan72/dotfiles/actions/runs/46683422990) for commit 09af46f, both “Non-activating Nix pilot (aarch64-darwin)” and “Install (macos-26)” were canceled before runner assignment or steps; no job logs were available. That run provides no native Darwin build result, and cancellation is not a pass. A normal authorized macOS run is required before any migration decision. No real Apple Silicon laptop, Mac mini, Ubuntu host, or Amazon Linux host was changed or activated.
+Darwin aarch64 builds passed natively on a GitHub-hosted macos-26 runner in [Actions run 51103855715](https://github.com/akan72/dotfiles/actions/runs/51103855715) for commit bff0ca9. nix flake check built the Darwin candidate checks, aggregate closure, and behavioral smoke derivation; the smoke probes reported the same tool versions as Linux, the ESLint exchange passed, and the TypeScript and Rust samples both ran with output 42. rustc warned that xcrun was unavailable in the build environment, but the sample still linked and ran. The intentional failing derivation left user and system profile links unchanged. The Darwin closure size was not measured. No real Apple Silicon laptop, Mac mini, Ubuntu host, or Amazon Linux host was changed or activated.
 
 ## Host impact
 
 | Host | Pilot evidence and impact |
 | --- | --- |
-| Apple Silicon laptops | aarch64-darwin metadata was evaluated only; no native build or installation. Existing Homebrew ownership and active profiles are unchanged. |
+| Apple Silicon laptops | Package checks and smoke tests built on a hosted macos-26 runner, not on a real laptop; nothing was installed. Existing Homebrew ownership and active profiles are unchanged. |
 | Headless Apple Silicon Mac mini | Not accessed. docs/mac-mini-setup-guide.md remains the owner for remote availability and physical-security constraints; no package, service, or login behavior changed. |
 | Ubuntu x86_64 | Package checks and smoke tests built in a disposable Linux container, not on a real Ubuntu host. Existing bootstrap and user profile are unchanged. |
 | Amazon Linux | Not evaluated as a distro-specific Nix target. Existing VPS install/security checks remain intact; no Nix installation or package-manager substitution was attempted. |
@@ -101,7 +101,7 @@ The Linux checks were run with Nix 2.35.6 in this digest-pinned container:
       nixos/nix@sha256:a3b3e3eb3883e5af5327757c5304c0093426a0d11c58a9056df46cfefe30319e \
       -c 'set -eu; export HOME=/tmp/nix-pilot-home NIX_CONFIG="experimental-features = nix-command flakes"; mkdir -p "$HOME"; git config --global --add safe.directory /work; nix flake check --no-build --all-systems; nix flake check --print-build-logs; bash scripts/ci/test-nix-pilot-nonactivation.sh x86_64-linux'
 
-The check script deliberately refuses a HOME outside /tmp or RUNNER_TEMP. The CI job supplies a temporary HOME and runs the same profile-preservation probe on both native systems. An Apple Silicon runner is required to build the native aarch64-darwin checks; run 46683422990 was canceled before that could happen.
+The check script deliberately refuses a HOME outside /tmp or RUNNER_TEMP. The CI job supplies a temporary HOME and runs the same profile-preservation probe on both native systems. The native aarch64-darwin checks passed on a hosted Apple Silicon runner in run 51103855715.
 
 ## CI path-gating policy
 
@@ -111,4 +111,4 @@ Only the Nix matrix is gated. Changes to the workflow, `flake.nix`, `flake.lock`
 
 ## Stop/no-migration conclusion
 
-The evidence supports continuing only the non-activating pilot. It does not support migrating a real host, replacing Homebrew/manual paths, enabling a profile, or activating Home Manager/nix-darwin. The editor startup-install conflict on current main, Socket/scanner/source-snapshot ownership gaps, mutable settings and credential boundaries, Mac mini recovery/availability, and native Darwin build gate remain unresolved. Keep current host behavior and security gates until those owners close the gaps and a separate rollback/activation plan is reviewed.
+The evidence supports continuing only the non-activating pilot. It does not support migrating a real host, replacing Homebrew/manual paths, enabling a profile, or activating Home Manager/nix-darwin. The editor startup-install conflict on current main, Socket/scanner/source-snapshot ownership gaps, mutable settings and credential boundaries, and Mac mini recovery/availability remain unresolved. Keep current host behavior and security gates until those owners close the gaps and a separate rollback/activation plan is reviewed.
