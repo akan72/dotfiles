@@ -35,8 +35,12 @@ prefix="$root/$name-$version"
 state="$HOME/.local/state/dotfiles-security/sources"
 receipt="$state/$name-$version.json"
 
-inventory() { (cd "$prefix" && find . \( -type f -o -type l \) -print | LC_ALL=C sort | while IFS= read -r f; do
-  if [ -L "$f" ]; then printf 'link:%s %s\n' "$(readlink "$f")" "$f"; else printf '%s %s\n' "$(shasum -a 256 "$f" | cut -c1-64)" "$f"; fi; done); }
+# One "SHA-256 ./path" or "link:TARGET ./path" line per entry, sorted by path.
+# shasum gets many files per process: one process per file took half a minute.
+inventory() { (cd "$prefix" && {
+  find . -type f -print0 | xargs -0 shasum -a 256 | sed 's/^\([0-9a-f]\{64\}\)  /\1 /'
+  find . -type l -print | while IFS= read -r f; do printf 'link:%s %s\n' "$(readlink "$f")" "$f"; done
+} | LC_ALL=C sort -k 2); }
 verify() {
   [ -f "$receipt" ] || { echo "unmanaged installation: $prefix (no receipt); move it aside and rerun" >&2; return 1; }
   local files
