@@ -112,7 +112,14 @@ def tmux_rows(path):
         if not match or match[2].startswith("-") and len(match[2]) > 1:
             error(path, number, "cannot read this binding")
         flags = shlex.split(match[1])
-        table = "root" if "-n" in flags else "prefix"
+        options = iter(flags)
+        root = False
+        for flag in options:
+            if flag in ("-T", "-N"):
+                next(options)
+            elif "n" in flag:
+                root = True
+        table = "root" if root else "prefix"
         if "-T" in flags:
             table = flags[flags.index("-T") + 1]
         if "-N" in flags:
@@ -190,6 +197,8 @@ def lua_action(value):
     for start, comment in reversed(comments):
         value = value[:start] + value[start + len(comment):]
     body = re.fullmatch(r"function\s*\([^)]*\)(.*)\bend", value, re.S)
+    if not body:
+        return " ".join(line.strip() for line in value.splitlines() if line.strip())
     return "; ".join(line.strip().rstrip(";") for line in (body[1] if body else value).splitlines()
                      if line.strip())
 
@@ -235,8 +244,23 @@ def nvim_rows(paths):
                 error(path, line(start), "use literal modes and keys so ALIASES.md can list them")
             desc = re.search(r"\bdesc\s*=\s*(\"[^\"]*\"|'[^']*')", args[3]) if len(args) > 3 else None
             note = lua_string(desc[1]) if desc else lua_note(text, comments, match.start(), end)
-            bound.add(key.lower())
-            rows.append(("Neovim", f"{','.join(modes)} {key}", lua_action(args[2]), note))
+            action = lua_action(args[2])
+            # Expand numeric bindings from the enclosing ipairs loop. Keep
+            # placeholders for expressions outside this supported pattern.
+            loop = re.search(r"for\s+_,\s*(\w+)\s+in\s+ipairs\((\w+)\)\s+do\s*$",
+                             masked[:match.start()])
+            bindings = [(key, action)]
+            if loop and "{" + loop[1] + "}" in key:
+                values = re.findall(rf"local\s+{loop[2]}\s*=\s*\{{([\d,\s]*)\}}",
+                                    masked[:loop.start()])
+                if not values:
+                    error(path, line(start), "cannot read binding indices")
+                mark = "{" + loop[1] + "}"
+                bindings = [(key.replace(mark, i), action.replace(mark, i))
+                            for i in re.findall(r"\d+", values[-1])]
+            for binding, command in bindings:
+                bound.add(binding.lower())
+                rows.append(("Neovim", f"{','.join(modes)} {binding}", command, note))
         for match in re.finditer(r"nvim_(?:buf_)?set_keymap\(", masked):
             error(path, line(match.start()), "use vim.keymap.set so ALIASES.md can list this")
         for match in re.finditer(r"cmp\.mapping\.preset\.insert\(", masked):
@@ -244,8 +268,18 @@ def nvim_rows(paths):
             entry = re.compile(r"\[\s*(_+)\s*\]\s*=\s*")
             at = match.end()
             while (found := entry.search(masked, at, end)):
-                comma = re.compile(r",[ \t]*(?=\n|$|--)|\n\s*\}").search(masked, found.end(), end)
-                stop = comma.start() if comma else end
+                # Only a comma at the table's own depth ends this action.
+                depth = 0
+                stop = end - 1
+                for token in re.compile(r"[({\[]|[)}\]]|,|\b(?:function|if|do|end)\b").finditer(
+                        masked, found.end(), end):
+                    if token[0] in ("(", "{", "[", "function", "if", "do"):
+                        depth += 1
+                    elif not depth:
+                        stop = token.start()
+                        break
+                    elif token[0] != ",":
+                        depth -= 1
                 rows.append(("Neovim completion menu", lua_string(text[slice(*found.span(1))]),
                              lua_action(text[found.end():stop]),
                              lua_note(text, comments, found.start(), stop)))
@@ -302,6 +336,14 @@ def iterm_rows(path):
     return rows
 
 
+def tracked_lua(directory):
+    # Pre-commit hides unstaged edits but leaves untracked files visible.
+    files = subprocess.check_output(
+        ["git", "ls-files", "-z", "--", directory], cwd=ROOT, text=True)
+    return sorted(ROOT / name for name in files.split("\0")
+                  if name.endswith(".lua") and (ROOT / name).is_file())
+
+
 def collect():
     rows = []
     for name, title in (("shared.sh", "Shell"), ("bash_profile", "Bash only"),
@@ -315,7 +357,7 @@ def collect():
     for line in git.stdout.splitlines():
         name, _, value = line.partition(" ")
         rows.append(("Git", name[len("alias."):], value, ""))
-    rows += nvim_rows(sorted((ROOT / "nvim").rglob("*.lua")))
+    rows += nvim_rows(tracked_lua("nvim"))
     for _, code, _, block in commented_lines(ROOT / "ghostty/config"):
         match = re.match(r"\s*keybind\s*=\s*(.+?)=(?!=)(.+)$", code)
         if match:
@@ -324,7 +366,7 @@ def collect():
         for key, action in group.get("bindings", {}).items():
             rows.append((f"Zed: {group.get('context', 'global')}", key,
                          action if isinstance(action, str) else json.dumps(action), ""))
-    rows += hammerspoon_rows(sorted((ROOT / "hammerspoon").glob("*.lua")))
+    rows += hammerspoon_rows(tracked_lua("hammerspoon"))
     rows += iterm_rows(ROOT / "iterm2/com.googlecode.iterm2.plist")
     return rows
 

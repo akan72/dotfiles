@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import plistlib
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -12,6 +13,33 @@ spec.loader.exec_module(docs)
 
 
 class AliasDocsTest(unittest.TestCase):
+    def test_only_indexed_lua_is_documented(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        directory = self.root / "nvim"
+        directory.mkdir()
+        path = directory / "keys.lua"
+        path.write_text("vim.keymap.set('n', 'x', 'y')")
+        self.assertEqual([], docs.tracked_lua("nvim"))
+        subprocess.run(["git", "add", "nvim/keys.lua"], cwd=self.root, check=True)
+        self.assertEqual([path], docs.tracked_lua("nvim"))
+
+    def test_combined_tmux_flags(self):
+        path = self.write("bind -nr Left select-pane -L\nbind -rn Right select-pane -R")
+        self.assertEqual(["Left", "Right"], [row[1] for row in docs.tmux_rows(path)])
+
+    def test_buffer_numbers_follow_the_config(self):
+        path = self.write("local slots = {1, 3}\nfor _, index in ipairs(slots) do\n"
+                          "  vim.keymap.set('n', '<leader>' .. index, ':b' .. index)\nend")
+        self.assertEqual([("Neovim", "n <leader>1", ":b1", ""),
+                          ("Neovim", "n <leader>3", ":b3", "")], docs.nvim_rows([path]))
+
+    def test_multiline_completion(self):
+        path = self.write("cmp.mapping.preset.insert({\n"
+                          "  ['<CR>'] = cmp.mapping.confirm({\n    select = true,\n  }),\n"
+                          "  ['<Tab>'] = next_item()\n})")
+        self.assertEqual(["cmp.mapping.confirm({ select = true, })", "next_item()"],
+                         [row[2] for row in docs.nvim_rows([path])])
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

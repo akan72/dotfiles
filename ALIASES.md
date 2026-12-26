@@ -112,8 +112,22 @@ Neovim modes: n normal, i insert, v visual and select, x visual.
 
 ## Neovim
 
-- `n <leader>{index}` — Go to buffer at ordinal index:
-  `<Cmd>BufferLineGoToBuffer{index}<CR>`
+- `n <leader>1` — Go to buffer at ordinal index:
+  `<Cmd>BufferLineGoToBuffer1<CR>`
+- `n <leader>2` — Go to buffer at ordinal index:
+  `<Cmd>BufferLineGoToBuffer2<CR>`
+- `n <leader>3` — Go to buffer at ordinal index:
+  `<Cmd>BufferLineGoToBuffer3<CR>`
+- `n <leader>4` — Go to buffer at ordinal index:
+  `<Cmd>BufferLineGoToBuffer4<CR>`
+- `n <leader>5` — Go to buffer at ordinal index:
+  `<Cmd>BufferLineGoToBuffer5<CR>`
+- `n <leader>6` — Go to buffer at ordinal index:
+  `<Cmd>BufferLineGoToBuffer6<CR>`
+- `n <leader>7` — Go to buffer at ordinal index:
+  `<Cmd>BufferLineGoToBuffer7<CR>`
+- `n <leader>8` — Go to buffer at ordinal index:
+  `<Cmd>BufferLineGoToBuffer8<CR>`
 - `n <leader>0` — Go to last buffer: `<CMD>BufferLineGoToBuffer -1<CR>`
 - `n <leader>w` — `:bp<CR> :bd#<CR>:redrawtabline<CR>`
 - `n <leader>gs` — `vim.cmd.Git`
