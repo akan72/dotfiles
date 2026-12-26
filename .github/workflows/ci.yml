@@ -168,7 +168,7 @@ jobs:
           path: |
             ~/.local/share/dotfiles-src
             ~/.local/state/dotfiles-security/sources
-          key: source-builds-${{ matrix.os }}-${{ steps.image.outputs.version }}-${{ hashFiles('scripts/security/sources.json', 'scripts/security/build-source.sh') }}
+          key: source-builds-${{ matrix.os }}-${{ runner.arch }}-${{ steps.image.outputs.version }}-${{ hashFiles('scripts/security/sources.json', 'scripts/security/build-source.sh') }}
       - name: Install dotfiles twice on hosted runner
         env:
           HOMEBREW_NO_ANALYTICS: "1"
