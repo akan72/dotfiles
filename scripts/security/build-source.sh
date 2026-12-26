@@ -13,7 +13,20 @@ if [ "${1:-}" = --check ]; then check=1; shift; fi
 name=$1
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 manifest="$here/sources.json"
-field() { jq -er --arg n "$name" ".sources[\$n].$1" "$manifest"; }
+source_field() {
+  python3 -I - "$manifest" "$1" "$2" <<'PYFIELD'
+import json
+import sys
+
+path, name, field = sys.argv[1:]
+with open(path, encoding="utf-8") as manifest:
+    value = json.load(manifest)["sources"].get(name, {}).get(field)
+if not isinstance(value, str) or not value:
+    sys.exit(1)
+print(value)
+PYFIELD
+}
+field() { source_field "$name" "$1"; }
 version=$(field version) || { echo "no reviewed source for $name" >&2; exit 1; }
 url=$(field url); sha=$(field sha256); top=$(field root)
 [[ "$sha" =~ ^[0-9a-f]{64}$ && "$url" == https://* && "$top" =~ ^[A-Za-z0-9._+-]+$ ]] || { echo 'invalid source metadata' >&2; exit 1; }
@@ -26,22 +39,58 @@ inventory() { (cd "$prefix" && find . \( -type f -o -type l \) -print | LC_ALL=C
   if [ -L "$f" ]; then printf 'link:%s %s\n' "$(readlink "$f")" "$f"; else printf '%s %s\n' "$(shasum -a 256 "$f" | cut -c1-64)" "$f"; fi; done); }
 verify() {
   [ -f "$receipt" ] || { echo "unmanaged installation: $prefix (no receipt); move it aside and rerun" >&2; return 1; }
-  [ "$(jq -r .sha256 "$receipt")" = "$sha" ] || { echo "receipt is for another source tarball: $prefix" >&2; return 1; }
-  [ "$(jq -r .files "$receipt")" = "$(inventory)" ] || { echo "installed source build changed: $prefix" >&2; return 1; }
+  local files
+  files=$(inventory) || return 1
+  python3 -I - "$receipt" "$sha" "$prefix" 3<<< "$files" <<'PYVERIFY'
+import json
+import os
+import sys
+
+path, sha, prefix = sys.argv[1:]
+with open(path, encoding="utf-8") as receipt:
+    data = json.load(receipt)
+with os.fdopen(3, encoding="utf-8") as files:
+    inventory = files.read().rstrip("\n")
+if data.get("sha256") != sha:
+    sys.exit(f"receipt is for another source tarball: {prefix}")
+if data.get("files") != inventory:
+    sys.exit(f"installed source build changed: {prefix}")
+PYVERIFY
 }
 
-if [ -e "$prefix" ]; then verify && { echo "verified source build: $name $version"; exit 0; }; exit 1; fi
-if [ "$check" = 1 ]; then echo "ready to build reviewed source: $name $version"; exit 0; fi
-
-# Dependencies are reviewed sources too; build (or verify) them first.
+# Dependencies are reviewed sources too. An existing installation requires
+# every dependency to be present and verified, including on cache hits.
 case "$name" in
   tmux) deps=(libevent) ;;
   mosh) deps=(protobuf); [ "$(uname -s)" = Darwin ] || deps+=(openssl) ;;
   postgresql) deps=(openssl) ;;
   *) deps=() ;;
 esac
+dep_prefix() {
+  local dep_version
+  dep_version=$(source_field "$1" version) || return 1
+  printf '%s/%s-%s' "$root" "$1" "$dep_version"
+}
+
+if [ -e "$prefix" ]; then
+  verify
+  for dep in ${deps[@]+"${deps[@]}"}; do
+    installed_dep=$(dep_prefix "$dep")
+    if [ ! -d "$installed_dep" ]; then
+      echo "source build dependency missing: $installed_dep" >&2
+      exit 1
+    fi
+    "$0" --check "$dep"
+  done
+  echo "verified source build: $name $version"
+  exit 0
+fi
+if [ "$check" = 1 ]; then
+  for dep in ${deps[@]+"${deps[@]}"}; do "$0" --check "$dep"; done
+  echo "ready to build reviewed source: $name $version"
+  exit 0
+fi
 for dep in ${deps[@]+"${deps[@]}"}; do "$0" "$dep"; done
-dep_prefix() { printf '%s/%s-%s' "$root" "$1" "$(jq -er --arg n "$1" '.sources[$n].version' "$manifest")"; }
 
 umask 022
 work=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-src-$name.XXXXXX")

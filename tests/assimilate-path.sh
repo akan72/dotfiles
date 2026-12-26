@@ -84,10 +84,20 @@ HOME="$test_home/check-home" PATH="$test_home/bin:$test_dir/fixtures/bin:$PATH" 
 grep -Fq '[01/01] Existing installation preflight' "$test_home/check.log"
 test ! -e "$test_home/check-home/.shared.sh"
 test ! -e "$test_home/check-home/.oh-my-zsh"
+# A previous Neovim checkout can be present before pinned jq is installed.
+mkdir -p "$test_home/check-home/.local/share/nvim/lazy" "$test_home/no-jq"
+printf '#!/bin/sh\nexit 97\n' > "$test_home/no-jq/jq"
+chmod +x "$test_home/no-jq/jq"
+HOME="$test_home/check-home" PATH="$test_home/no-jq:$PATH" \
+  bash "$repo_root/assimilate.sh" --check >"$test_home/check-no-jq.log" 2>&1
+grep -Fq 'Installation preflight passed.' "$test_home/check-no-jq.log"
 # Both modes catch all unmanaged CLI installations before links, packages or settings.
 mkdir -p "$test_home/cli-home/.local/bin" "$test_home/cli-home/.local/share/google-cloud-sdk"
 printf 'unmanaged delta\n' > "$test_home/cli-home/.local/bin/delta"
 printf 'unmanaged gcloud\n' > "$test_home/cli-home/.local/share/google-cloud-sdk/fixture"
+for tool in node npm npx; do
+  printf 'unmanaged %s\n' "$tool" > "$test_home/cli-home/.local/bin/$tool"
+done
 for mode in regular check; do
   set --; if [ "$mode" = check ]; then set -- --check; fi
   if HOME="$test_home/cli-home" TEST_BREW_LOG="$test_home/cli-brew-called" \
@@ -95,6 +105,10 @@ for mode in regular check; do
     PATH="$test_home/bin:$test_dir/fixtures/bin:$PATH" bash "$repo_root/assimilate.sh" "$@" >"$test_home/cli-$mode.log" 2>&1; then exit 1; fi
   grep -Fq "unmanaged installation: $test_home/cli-home/.local/bin/delta" "$test_home/cli-$mode.log"
   grep -Fq "unmanaged installation: $test_home/cli-home/.local/share/google-cloud-sdk" "$test_home/cli-$mode.log"
+  for tool in node npm npx; do
+    grep -Fq "Review existing $test_home/cli-home/.local/bin/$tool" "$test_home/cli-$mode.log"
+    test "$(cat "$test_home/cli-home/.local/bin/$tool")" = "unmanaged $tool"
+  done
   grep -Fq 'FAILED: Existing installation preflight' "$test_home/cli-$mode.log"
   if grep -Fq 'Assimilation Successful!' "$test_home/cli-$mode.log"; then exit 1; fi
   test ! -e "$test_home/cli-home/.shared.sh"
@@ -124,6 +138,8 @@ cat >> "$test_home/dispatch.sh" <<'STAGES'
 for phase in installation_preflight link_config package_policy install_clis sync_agents python_and_hooks omz_checkout source_tools tmux_checkouts nvim_plugins; do
   eval "function $phase () { :; }"
 done
+function install_clis () { touch "$HOME/cli-install-complete"; }
+function package_policy () { test -f "$HOME/cli-install-complete"; }
 if [ "${TEST_DISPATCH_FAILURE:-0}" = 1 ]; then
   function install_clis () { return 23; }
 fi

@@ -115,14 +115,26 @@ function check_existing () {
 
 function nvim_checkouts () {
   local action="$1" entries name commit origin
-  command -v jq >/dev/null || { echo 'jq is required to read the plugin lock' >&2; return 1; }
-  # Every locked plugin needs a reviewed origin in plugin-origins.json; null
-  # marks a disabled plugin that is never installed or loaded.
-  entries=$(jq -er --slurpfile origins "$DOTFILES/nvim/plugin-origins.json" '
-    to_entries[] | .key as $name
-    | if ($origins[0] | has($name)) | not then error("unreviewed plugin in lock: \($name)") else . end
-    | select($origins[0][$name] != null) | [$name, .value.commit, $origins[0][$name]] | @tsv
-  ' "$DOTFILES/nvim/lazy-lock.json") || return 1
+  # Use the bootstrap Python even when jq has yet to be installed.
+  # A null origin marks a disabled plugin that is never installed or loaded.
+  entries=$(python3 -I - "$DOTFILES/nvim" <<'PYPLUGINS'
+import json
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+with (root / "plugin-origins.json").open(encoding="utf-8") as source:
+    origins = json.load(source)
+with (root / "lazy-lock.json").open(encoding="utf-8") as source:
+    lock = json.load(source)
+for name, item in lock.items():
+    if name not in origins:
+        sys.exit(f"unreviewed plugin in lock: {name}")
+    if origins[name] is not None:
+        print(name, item["commit"], origins[name], sep="\t")
+PYPLUGINS
+  ) || return 1
+  [ -n "$entries" ] || return 0
   while IFS=$'\t' read -r name commit origin; do
     "$action" "https://github.com/$origin.git" "$HOME/.local/share/nvim/lazy/$name" "$commit" --allow-help-tags
   done <<< "$entries"
@@ -155,6 +167,7 @@ function cli_preflight () {
   for request in $(cli_artifacts); do
     "$DOTFILES/scripts/security/install-artifact.sh" --check "${request%%:*}" "${request#*:}" "$OS-$ARCH" || failed=1
   done
+  node_launchers_preflight || failed=1
   [ "$failed" = 0 ]
 }
 
@@ -319,8 +332,6 @@ link_fonts
 export PATH="$HOME/.local/bin:$PATH"
 }
 
-# Point ~/.local/bin/node, npm and npx at the pinned Node; replace only symlinks
-# (such as an old nvm link), never a regular file someone installed there.
 # macOS only reads fonts from ~/Library/Fonts: copy the pinned Hack Nerd Font there.
 # Copies must stay byte-identical to the verified pinned files; any other file
 # with the same name is refused, never overwritten. --check runs the same test.
@@ -349,9 +360,27 @@ function link_fonts () {
   done
 }
 
+# Symlinks can be migrated. Refuse unmanaged regular launchers before setup.
+function node_launchers_preflight () {
+  local tool link failed=0
+  case "$OS-$ARCH" in
+    Darwin-arm64|Darwin-x86_64|Linux-x86_64|Linux-aarch64) ;;
+    *) return 0 ;;
+  esac
+  for tool in node npm npx; do
+    link="$HOME/.local/bin/$tool"
+    if [ -e "$link" ] && [ ! -L "$link" ]; then
+      echo "Review existing $link" >&2
+      failed=1
+    fi
+  done
+  [ "$failed" = 0 ]
+}
+
 function link_node () {
   local root="$HOME/.local/share/dotfiles-node/v26.13.1" tool link
   [ -x "$root/bin/node" ] || { notice 'SKIP Node links: no reviewed Node for this platform'; return 0; }
+  node_launchers_preflight || return 1
   mkdir -p "$HOME/.local/bin"
   for tool in node npm npx; do
     link="$HOME/.local/bin/$tool"
@@ -392,8 +421,8 @@ if [ "$CHECK_ONLY" = 1 ]; then
   exit 0
 fi
 run_step 'Configuration links' link_config
-run_step 'Package policy' package_policy
 run_step 'Verified CLI artifacts' install_clis
+run_step 'Package policy' package_policy
 run_step 'Agent settings' sync_agents
 run_step 'Python and Git hooks' python_and_hooks
 run_step 'Oh My Zsh and zsh plugin checkouts' omz_checkout

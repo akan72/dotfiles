@@ -36,14 +36,43 @@ PY
 build() { HOME="$work/home" bash "$work/helper/build-source.sh" "$@"; }
 prefix="$work/home/.local/share/dotfiles-src/libevent-1"
 fixture normal
+printf '#!/bin/sh\nexit 97\n' > "$work/bin/jq"
+chmod +x "$work/bin/jq"
 build --check libevent | grep -Fq 'ready to build reviewed source'
+rm "$work/bin/jq"
 test ! -e "$prefix"
 build libevent >/dev/null
 test "$(cat "$prefix/lib/libevent.a")" = lib
 build --check libevent | grep -Fq 'verified source build'
 build libevent | grep -Fq 'verified source build'
+# Simulate a restored tmux tree and receipt with its built libevent dependency.
+python3 - "$work" <<'PYFIXTURE'
+import json
+import sys
+from pathlib import Path
+
+work = Path(sys.argv[1])
+manifest = work / "helper/sources.json"
+sources = json.loads(manifest.read_text())["sources"]
+sources["tmux"] = sources["libevent"].copy()
+manifest.write_text(json.dumps({"sources": sources}))
+state = work / "home/.local/state/dotfiles-security/sources"
+receipt = json.loads((state / "libevent-1.json").read_text())
+receipt["id"] = "tmux-1"
+(state / "tmux-1.json").write_text(json.dumps(receipt))
+PYFIXTURE
+cp -R "$prefix" "${prefix%/*}/tmux-1"
+build --check tmux > "$work/tmux-check"
+grep -Fq 'verified source build: libevent' "$work/tmux-check"
+grep -Fq 'verified source build: tmux' "$work/tmux-check"
+mv "$prefix" "$prefix.moved"
+if build --check tmux > "$work/tmux-check" 2>&1; then echo 'missing dependency accepted' >&2; exit 1; fi
+grep -Fq 'source build dependency missing:' "$work/tmux-check"
+mv "$prefix.moved" "$prefix"
 # Any change to the installed files, or to the receipt, is refused, and never rebuilt over.
 printf changed >> "$prefix/lib/libevent.a"
+if build tmux > "$work/tmux-check" 2>&1; then echo 'changed cached dependency accepted' >&2; exit 1; fi
+grep -Fq 'installed source build changed:' "$work/tmux-check"
 if build --check libevent >/dev/null 2>&1; then echo 'changed source build accepted' >&2; exit 1; fi
 if build libevent >/dev/null 2>&1; then echo 'rebuilt over a changed installation' >&2; exit 1; fi
 test "$(cat "$prefix/lib/libevent.a")" = libchanged
