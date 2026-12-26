@@ -230,6 +230,10 @@ def nvim_rows(paths):
         line = lambda at: text.count("\n", 0, at) + 1
         # A local helper whose body calls vim.keymap.set takes (mode, key, action).
         helpers = re.findall(r"local function (\w+)\(mode, key, \w+\)\s*vim\.keymap\.set\(", masked)
+        # Native LSP wraps the setter in a per-mode guard and passes the
+        # description as a fourth positional argument.
+        guarded = re.findall(r"local function (\w+)\(mode, key, action, desc\)", masked)
+        helpers.extend(guarded)
         names = "|".join(["vim\\.keymap\\.set", *helpers])
         wrapped = [match.end() - 1 for match in re.finditer(
             r"local function \w+\(mode, key, \w+\)\s*vim\.keymap\.set\(", masked)]
@@ -238,12 +242,16 @@ def nvim_rows(paths):
             if start in wrapped or re.search(r"function\s+$", masked[:match.start()]):
                 continue
             args, end = lua_args(text, masked, start)
+            if guarded and args[:3] == ["m", "key", "action"] and match[0] == "vim.keymap.set(":
+                continue
             modes = [lua_string(mode.strip()) for mode in args[0].strip("{} ").split(",")]
             key = lua_text(args[1]) if len(args) > 2 else None
             if None in modes or key is None:
                 error(path, line(start), "use literal modes and keys so ALIASES.md can list them")
             desc = re.search(r"\bdesc\s*=\s*(\"[^\"]*\"|'[^']*')", args[3]) if len(args) > 3 else None
             note = lua_string(desc[1]) if desc else lua_note(text, comments, match.start(), end)
+            if match[0][:-1] in guarded and len(args) > 3:
+                note = lua_string(args[3]) or note
             action = lua_action(args[2])
             # Expand numeric bindings from the enclosing ipairs loop. Keep
             # placeholders for expressions outside this supported pattern.

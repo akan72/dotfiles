@@ -33,6 +33,14 @@ class AliasDocsTest(unittest.TestCase):
         self.assertEqual([("Neovim", "n <leader>1", ":b1", ""),
                           ("Neovim", "n <leader>3", ":b3", "")], docs.nvim_rows([path]))
 
+    def test_native_lsp_wrapper(self):
+        path = self.write("local function map(mode, key, action, desc)\n"
+                          "  for _, m in ipairs(mode) do\n"
+                          "    vim.keymap.set(m, key, action, {desc = desc})\n  end\nend\n"
+                          "map({'n', 'x'}, 'gd', vim.lsp.buf.definition, 'LSP definition')")
+        self.assertEqual([("Neovim", "n,x gd", "vim.lsp.buf.definition", "LSP definition")],
+                         docs.nvim_rows([path]))
+
     def test_multiline_completion(self):
         path = self.write("cmp.mapping.preset.insert({\n"
                           "  ['<CR>'] = cmp.mapping.confirm({\n    select = true,\n  }),\n"
