@@ -154,21 +154,33 @@ jobs:
           ln -s ../package/bin/npm-cli.js "$npm_stage/bin/npm"
           test "$("$npm_stage/bin/npm" --version)" = 11.19.0
           printf '%s\n' "$npm_stage/bin" >> "$GITHUB_PATH"
-      # tmux, mosh and PostgreSQL build from source here, about 11 minutes. Reuse
-      # them until a recipe, a pin, or the runner image (compiler, SDK) changes;
-      # build-source.sh rechecks every restored file against its receipt.
-      - name: Identify runner image
+      - name: Test source cache policy
         if: runner.os == 'macOS'
-        id: image
-        run: echo "version=${ImageVersion:?}" >> "$GITHUB_OUTPUT"
-      - name: Cache source builds
+        run: node --test .github/actions/source-build-cache/cache.test.mjs
+      - name: Prepare the source cache
         if: runner.os == 'macOS'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: fingerprint
+        working-directory: .github/actions/source-build-cache
+        env:
+          SOURCES: ${{ hashFiles('scripts/security/sources.json', 'scripts/security/build-source.sh') }}
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          echo "key=dotfiles-src-v1-${{ matrix.os }}-${{ runner.arch }}-${ImageVersion:?}-${SOURCES:?}" >> "$GITHUB_OUTPUT"
+      - name: Restore native builds
+        if: runner.os == 'macOS'
+        id: native
+        uses: ./.github/actions/source-build-cache
         with:
-          path: |
-            ~/.local/share/dotfiles-src
-            ~/.local/state/dotfiles-security/sources
-          key: source-builds-${{ matrix.os }}-${{ runner.arch }}-${{ steps.image.outputs.version }}-${{ hashFiles('scripts/security/sources.json', 'scripts/security/build-source.sh') }}
+          operation: restore
+          key: ${{ steps.fingerprint.outputs.key }}
+      - name: Check restored tools and their library receipts
+        if: runner.os == 'macOS' && steps.native.outputs.hit == 'true'
+        run: |
+          for name in libevent protobuf openssl tmux mosh postgresql; do
+            version=$(jq -er --arg name "$name" '.sources[$name].version' scripts/security/sources.json)
+            test -d "$HOME/.local/share/dotfiles-src/$name-$version"
+            scripts/security/build-source.sh --check "$name"
+          done
       - name: Install dotfiles twice on hosted runner
         env:
           HOMEBREW_NO_ANALYTICS: "1"
@@ -200,6 +212,13 @@ jobs:
             echo "| Clean install | $first_seconds |"
             echo "| Idempotency | $second_seconds |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save native builds after both installs pass
+        if: runner.os == 'macOS' && steps.native.outputs.hit == 'false'
+        uses: ./.github/actions/source-build-cache
+        with:
+          operation: save
+          key: ${{ steps.fingerprint.outputs.key }}
 
   vps-install:
     name: VPS install (${{ matrix.target }})
