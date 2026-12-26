@@ -1,0 +1,15 @@
+name: Dotfiles source build cache
+description: Restore or save just the reviewed macOS source builds and their receipts
+inputs:
+  operation:
+    description: restore before installation or save after both install passes
+    required: true
+  key:
+    description: Exact runner and source fingerprint
+    required: true
+outputs:
+  hit:
+    description: Whether restore found the exact key
+runs:
+  using: node24
+  main: index.mjs
