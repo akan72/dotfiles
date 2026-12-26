@@ -101,6 +101,9 @@ jobs:
 
   install:
     name: Install (${{ matrix.os }})
+    # macOS runners are the scarcest and slowest here; don't claim one for a
+    # commit that the quick syntax and harness checks already reject.
+    needs: static-checks
     strategy:
       fail-fast: false
       matrix:
