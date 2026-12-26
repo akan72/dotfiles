@@ -35,8 +35,18 @@ prefix="$root/$name-$version"
 state="$HOME/.local/state/dotfiles-security/sources"
 receipt="$state/$name-$version.json"
 
-inventory() { (cd "$prefix" && find . \( -type f -o -type l \) -print | LC_ALL=C sort | while IFS= read -r f; do
-  if [ -L "$f" ]; then printf 'link:%s %s\n' "$(readlink "$f")" "$f"; else printf '%s %s\n' "$(shasum -a 256 "$f" | cut -c1-64)" "$f"; fi; done); }
+# One "SHA-256 ./path" or "link:TARGET ./path" line per entry, sorted by path.
+# shasum gets many files per process: one process per file took half a minute.
+# Prefix each record with its path before sorting. Sorting on field two of
+# the receipt itself fails when a link target contains spaces.
+inventory() { (cd "$prefix" && {
+  find . -type f -exec shasum -a 256 {} + |
+    awk '{ path = substr($0, 67); print path "\t" $1 " " path }' || exit 1
+  find . -type l -print | while IFS= read -r f; do
+    target=$(readlink "$f") || exit 1
+    printf '%s\tlink:%s %s\n' "$f" "$target" "$f"
+  done
+} | LC_ALL=C sort | cut -f 2-); }
 verify() {
   [ -f "$receipt" ] || { echo "unmanaged installation: $prefix (no receipt); move it aside and rerun" >&2; return 1; }
   local files
@@ -180,6 +190,7 @@ esac
 [ -d "$stage$prefix" ] || { echo "build produced no installation: $name" >&2; exit 1; }
 mkdir -p "$root" "$state"; chmod 700 "$state"
 mv "$stage$prefix" "$prefix"
-jq -n --arg id "$name-$version" --arg sha "$sha" --arg files "$(inventory)" '{id: $id, sha256: $sha, files: $files}' > "$receipt.tmp"
+files=$(inventory)
+jq -n --arg id "$name-$version" --arg sha "$sha" --arg files "$files" '{id: $id, sha256: $sha, files: $files}' > "$receipt.tmp"
 chmod 600 "$receipt.tmp"; mv "$receipt.tmp" "$receipt"
 echo "installed source build: $name $version"
