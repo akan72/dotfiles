@@ -8,7 +8,11 @@ separate Mac replication playbook, not the recurring dotfiles installer.
 
 ## Bootstrap and release policy
 
-Install Apple's Command Line Tools and a checksum-verified standalone uv first;
+On Linux, install the shared library required by the pinned Node runtime
+before setup. Use `libatomic1` on Ubuntu or `libatomic` on Amazon Linux.
+The preflight checks that `libatomic.so.1` loads before creating links.
+
+On macOS, install Apple's Command Line Tools and a checksum-verified standalone uv first;
 the Command Line Tools provide git, `python3`, `curl` and the compilers for the
 source builds. Setup never uses Homebrew; only the optional local secret scanners (gitleaks, ShellCheck, OSV-Scanner) still come from it.
 Never stream mutable installers into a shell.

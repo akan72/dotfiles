@@ -167,6 +167,13 @@ function cli_preflight () {
   for request in $(cli_artifacts); do
     "$DOTFILES/scripts/security/install-artifact.sh" --check "${request%%:*}" "${request#*:}" "$OS-$ARCH" || failed=1
   done
+  case "$OS-$ARCH" in
+    Linux-x86_64|Linux-aarch64)
+      if ! python3 -I -c 'import ctypes; ctypes.CDLL("libatomic.so.1")' 2>/dev/null; then
+        echo 'Pinned Node needs libatomic.so.1. Install libatomic1 on Ubuntu or libatomic on Amazon Linux.' >&2
+        failed=1
+      fi ;;
+  esac
   node_launchers_preflight || failed=1
   [ "$failed" = 0 ]
 }
