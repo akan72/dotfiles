@@ -128,6 +128,32 @@ shortcuts are disabled; powerline uses guarded local rendering. Review changed
 commits before changing pins and rerunning bootstrap. See
 [editor security and reversible legacy migration](docs/editor-security.md).
 
+### Rex
+
+[Rex](https://www.superlogical.com/rex/docs) is configured by `rex/init.lua`, which
+holds the tmux-style keys and the Ghostty look. Install the app by hand, then apply
+changes with `rex config reload`. Rex stores appearance in the app, so also run
+"Apply Dotfiles Settings" from its command palette once per Mac and after editing
+those values.
+
+The `Ctrl+A` keys match tmux, and `Ctrl+A ?` lists them. These parts of the tmux and
+Ghostty setup have no match in Rex 1.0.1:
+
+- **Status bar:** no now playing, weather, battery, date or git branch.
+- **Keyboard layouts:** the punctuation keys (`%`, `"`, `&`, `{`, `}`, `(`, `)`, `:`,
+  `?`, `$`, `!`) assume a US keyboard, because Rex matches keys without Shift applied.
+- **Repeating keys:** `Ctrl+A` is needed before every `h/j/k/l`. `Option+Cmd+arrows`
+  moves between panes without it.
+- **Resizing:** `Ctrl+A Option+arrows` moves a split by 5% instead of 5 cells.
+- **Choosers:** `Ctrl+A w` and `Ctrl+A :` open Rex's command palette, which searches
+  tabs and sessions but doesn't run tmux commands.
+- **Unused tmux defaults:** preset layouts (`Space`), pane numbers (`q`), the clock
+  (`t`) and other keys the tmux config never set are not bound.
+- **Copy mode:** Escape leaves copy mode instead of only clearing the selection.
+- **Ghostty window options:** no fixed 120x32 start size or whole-cell resizing.
+- **Scripts:** anything that calls `tmux` needs the `rex` command instead. The Claude
+  "ready" notification shows `(?)` for the window number.
+
 ## Headless Mac mini
 
 - [Setup and restart verification](docs/mac-mini-setup-guide.md)

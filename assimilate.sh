@@ -177,6 +177,7 @@ sym uv/uv.toml                      .config/uv/uv.toml
 sym .bunfig.toml                    .bunfig.toml
 sym .bunfig.toml                    .config/.bunfig.toml
 sym ghostty/config                 .config/ghostty/config
+sym rex/init.lua                   .config/rex/init.lua
 
 # Lock down sensitive symlink targets (chmod follows the symlink to the repo file).
 chmod 600 "$HOME/.gitconfig"
