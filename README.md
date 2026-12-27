@@ -144,6 +144,8 @@ The `Ctrl+A` keys match tmux, and `Ctrl+A ?` lists them. These parts of the tmux
 Ghostty setup have no match in Rex 1.0.1:
 
 - **Status bar:** no now playing, weather, battery, date or git branch.
+- **Keyboard layouts:** the punctuation keys (`%`, `"`, `&`, `{`, `}`, `(`, `)`, `:`,
+  `?`, `$`, `!`) assume a US keyboard, because Rex matches keys without Shift applied.
 - **Repeating keys:** `Ctrl+A` is needed before every `h/j/k/l`. `Option+Cmd+arrows`
   moves between panes without it.
 - **Resizing:** `Ctrl+A Option+arrows` moves a split by 5% instead of 5 cells.

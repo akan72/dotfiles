@@ -7,6 +7,7 @@
 
 local PREFIX = "ctrl+a"
 
+-- Rex matches unshifted keys, so "shift+5" is % on a US keyboard only.
 local tmux = {
   -- Press the prefix twice to send it to the program (start of line in zsh).
   { PREFIX,      "pane.send_key", { key = PREFIX } },
@@ -27,7 +28,7 @@ local tmux = {
   { "alt+up",    "pane.resize", { direction = "up" } },
   { "alt+right", "pane.resize", { direction = "right" } },
   { "o",         "pane.focus_next" },
-  { ";",         "client.navigate.back" },
+  { ";",         "last_pane" },
   { "z",         "pane.zoom" },
   { "x",         "confirm_close_pane" },
   { "shift+1",   "pane.move_to_new_tab" }, -- !
@@ -110,7 +111,7 @@ local function window_cells(block_id)
     for _, layer in ipairs(window.layers) do
       local rect = layer.kind == "tiled" and block_rect(layer.layout, block_id)
       if rect then
-        if window.zoomed_block_id == block_id then return size.columns, size.rows end
+        if window.tiled_zoomed_block_id == block_id then return size.columns, size.rows end
         return size.columns / rect[3], size.rows / rect[4]
       end
     end
@@ -197,6 +198,30 @@ end
 
 rex.action{ name = "swap_previous", title = "Swap With Previous Pane", run = function(ctx) swap(ctx, -1) end }
 rex.action{ name = "swap_next", title = "Swap With Next Pane", run = function(ctx) swap(ctx, 1) end }
+
+---------------------------------------------------------------------------
+-- tmux's ;: go back to the last pane used in this tab. Rex's own Navigate Back
+-- also crosses tabs and sessions.
+---------------------------------------------------------------------------
+
+rex.action{
+  name  = "last_pane",
+  title = "Last Pane",
+  run   = function(ctx)
+    local view, err = rex.session.view{}
+    if err then error(err, 0) end
+    for _, window in ipairs(view.windows) do
+      if window.focused_block_id == ctx.block_id then
+        local _, back_err = rex.call("focus_history.reverse", {
+          session_id = ctx.session_id,
+          window_id  = window.window_id,
+        })
+        if back_err then error(back_err, 0) end
+        return
+      end
+    end
+  end,
+}
 
 ---------------------------------------------------------------------------
 -- tmux asks before x and & close something. Rex 1.0.1 closes straight away,
