@@ -138,6 +138,29 @@ Neovim modes: n normal, i insert, v visual and select, x visual.
 - `n <leader>0` — Go to last buffer: `<CMD>BufferLineGoToBuffer -1<CR>`
 - `n <leader>w` — `:bp<CR> :bd#<CR>:redrawtabline<CR>`
 - `n <leader>gs` — `vim.cmd.Git`
+- `i <C-Space>` — LSP completion:
+  `if #vim.lsp.get_clients({ bufnr = 0, method = 'textDocument/completion' }) > 0 then; vim.lsp.completion.get(); end`
+- `i <CR>` — Accept selected completion or insert newline:
+  `if vim.fn.pumvisible() == 1 then; if vim.fn.complete_info({ 'selected' }).selected >= 0 then return '<C-y>' end; return '<C-e><CR>'; end; return '<CR>'`
+- `i <Tab>` — `return completion_key('<C-n>', '<Tab>')`
+- `i <S-Tab>` — `return completion_key('<C-p>', '<C-d>')`
+- `i,s <C-f>` — `return snippet_key(1, '<C-f>')`
+- `i,s <C-b>` — `return snippet_key(-1, '<C-b>')`
+- `i <C-k>` — `return scroll_docs(-4, '<C-k>')`
+- `i <C-j>` — `return scroll_docs(4, '<C-j>')`
+- `n gd` — LSP definition: `vim.lsp.buf.definition`
+- `n gD` — LSP declaration: `vim.lsp.buf.declaration`
+- `n gi` — LSP implementation: `vim.lsp.buf.implementation`
+- `n go` — LSP type definition: `vim.lsp.buf.type_definition`
+- `n gr` — LSP references: `vim.lsp.buf.references`
+- `n K` — LSP hover: `vim.lsp.buf.hover`
+- `n gs` — LSP signature help: `vim.lsp.buf.signature_help`
+- `n gl` — Line diagnostics: `vim.diagnostic.open_float`
+- `n <F2>` — LSP rename: `vim.lsp.buf.rename`
+- `n,x <F3>` — LSP format: `vim.lsp.buf.format({ async = true })`
+- `n,x <F4>` — LSP code actions: `vim.lsp.buf.code_action`
+- `n [d` — Previous diagnostic: `vim.diagnostic.jump({ count = -1 })`
+- `n ]d` — Next diagnostic: `vim.diagnostic.jump({ count = 1 })`
 - `n <leader>t` — Toggle tree with `<leader>t`: `:NvimTreeToggle<CR>`
 - `n <leader>r` — Find current file in tree: `:NvimTreeFindFile<CR>`
 - `n :q` — Close and save all buffers when running :q in tree: `:wqa`
@@ -178,25 +201,6 @@ Neovim modes: n normal, i insert, v visual and select, x visual.
   `require('Comment.api').toggle.linewise.current()`
 - `v <C-_>` — Comment the selected lines with 'ctrl + /':
   `vim.api.nvim_feedkeys(esc, 'nx', false); require('Comment.api').toggle.linewise(vim.fn.visualmode())`
-
-## Neovim completion menu
-
-- `<C-Space>` — Ctrl+Space to trigger completion menu:
-  `cmp.mapping.complete()`
-- `<CR>` — Confirm suggestions with Enter:
-  `cmp.mapping.confirm({ select = true })`
-- `<Tab>` — Next suggestion with Tab:
-  `cmp.mapping.select_next_item({behavior = 'select'})`
-- `<S-Tab>` — Previous suggestion with Shift + Tab:
-  `cmp.mapping.select_prev_item({behavior = 'select'})`
-- `<C-f>` — Navigate between snippet placeholder:
-  `cmp_action.luasnip_jump_forward()`
-- `<C-b>` — Navigate between snippet placeholder:
-  `cmp_action.luasnip_jump_backward()`
-- `<C-k>` — Scroll up and down in the completion documentation:
-  `cmp.mapping.scroll_docs(-4)`
-- `<C-j>` — Scroll up and down in the completion documentation:
-  `cmp.mapping.scroll_docs(4)`
 
 ## Ghostty
 
