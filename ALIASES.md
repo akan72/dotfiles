@@ -5,11 +5,20 @@ Lists only what this repository sets, not tool or plugin defaults.
 
 Neovim modes: n normal, i insert, v visual and select, x visual.
 
+## Shell: ---- Socket Firewall: interactive package-manager commands use the guarded launcher. Socket Free sends mandatory telemetry; custom/private registries are unsupported. Aliases do not alter executable files or wrap scripts/absolute-path invocations. Bun is not officially guaranteed by Socket; keep its own age/lock/script controls.
+
+- `npm` — `"$HOME/.local/bin/sfw" npm`
+- `bun` — `"$HOME/.local/bin/sfw" bun`
+- `uv` — `"$HOME/.local/bin/sfw" uv`
+
 ## Shell: general
 
 - `vi` — `nvim`
 - `vim` — `nvim`
 - `ls` — if lsd is installed: `lsd -al`
+
+## Shell: shellcheck disable=SC2139 # Resolve this explicit trusted HOME path when sourced.
+
 - `claude` — `$HOME/.local/bin/claude`
 
 ## Shell: Docker
@@ -21,12 +30,10 @@ Neovim modes: n normal, i insert, v visual and select, x visual.
 - `docker_rmi_dangling` —
   `docker rmi $(docker images -qa -f "dangling=true") -f`
 
-## Shell: python
+## Shell: python python and python3 resolve to uv's ~/.local/bin executables.
 
-- `python` — `python3.11`
-- `python3` — `python3.11`
-- `pip` — `python3.11 -m pip`
-- `pip3` — `pip`
+- `pip` — `uv pip`
+- `pip3` — `uv pip`
 - `grepy` — `grep -r --include \*.py`
 - `greps` — `grep -r --include \*.sql`
 - `jpn` — `jupyter notebook`
