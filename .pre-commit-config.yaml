@@ -7,3 +7,12 @@ repos:
     hooks:
       # Scans staged changes for secrets before they can be committed.
       - id: gitleaks
+  - repo: local
+    hooks:
+      - id: alias-docs
+        name: Check that ALIASES.md is current
+        entry: python3 scripts/alias-docs.py --check
+        language: system
+        pass_filenames: false
+        # Takes well under a second, so run it on every commit.
+        always_run: true

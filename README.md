@@ -92,3 +92,16 @@ session links. The first existing settings file is retained as
 - [Setup and restart verification](docs/mac-mini-setup-guide.md)
 - [Tailscale SSH architecture](docs/tailscale-ssh.md)
 - [Personal/work GitHub authentication](docs/github-auth.md)
+
+## Aliases and keybindings
+
+[ALIASES.md](ALIASES.md) lists the aliases and keybindings set in this
+repository, not tool or plugin defaults. After changing one, run:
+
+```sh
+python3 scripts/alias-docs.py
+```
+
+The generator needs only Python 3.9+ and Git. Comments next to a binding become
+its description. `pre-commit` and CI fail when the file is stale or a binding
+cannot be parsed.

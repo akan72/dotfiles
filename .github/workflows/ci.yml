@@ -59,6 +59,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Test alias reference generator
+        run: python3 -B -m unittest tests/test_alias_docs.py
       - name: Install pre-commit
         run: python3 -m pip install --user pre-commit==4.6.2
       - name: Run repository hooks
