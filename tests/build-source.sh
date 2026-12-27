@@ -22,7 +22,8 @@ fixture() {
 import hashlib,io,json,pathlib,sys,tarfile
 w=pathlib.Path(sys.argv[1]);case=sys.argv[2]
 configure=(b"#!/bin/sh\nprefix=${1#--prefix=}\ncat > Makefile <<'EOF'\nall:\n\ttrue\ninstall:\n\tmkdir -p $(DESTDIR)PREFIX/lib\n"
-           b"\tprintf lib > $(DESTDIR)PREFIX/lib/libevent.a\nEOF\nsed -i.bak \"s|PREFIX|$prefix|g\" Makefile\n")
+           b"\tprintf lib > $(DESTDIR)PREFIX/lib/libevent.a\n"
+           b"\tln -s 'target with spaces' $(DESTDIR)PREFIX/lib/aaa\nEOF\nsed -i.bak \"s|PREFIX|$prefix|g\" Makefile\n")
 with tarfile.open(w/'source.tar.gz','w:gz') as tf:
     for name,data,mode in [('fixture-1/configure',configure,0o755)]+([('../escape',b'x',0o644)] if case=='traversal' else []):
         m=tarfile.TarInfo(name);m.size=len(data);m.mode=mode;tf.addfile(m,io.BytesIO(data))
@@ -43,6 +44,9 @@ rm "$work/bin/jq"
 test ! -e "$prefix"
 build libevent >/dev/null
 test "$(cat "$prefix/lib/libevent.a")" = lib
+# Existing receipts sort by path even when a link target contains spaces.
+expected=$(printf 'link:target with spaces ./lib/aaa\n%s ./lib/libevent.a' "$(shasum -a 256 "$prefix/lib/libevent.a" | cut -c1-64)")
+test "$(jq -r .files "$work/home/.local/state/dotfiles-security/sources/libevent-1.json")" = "$expected"
 build --check libevent | grep -Fq 'verified source build'
 build libevent | grep -Fq 'verified source build'
 # Simulate a restored tmux tree and receipt with its built libevent dependency.
