@@ -23,6 +23,7 @@ assert_link nvim .config/nvim
 assert_link tmux-powerline/config.sh .config/tmux-powerline/config.sh
 assert_link tmux-powerline/themes/theme.sh .config/tmux-powerline/themes/theme.sh
 assert_link claude/statusline.sh .claude/statusline.sh
+assert_link rex/init.lua .config/rex/init.lua
 
 if [ "$(uname -s)" = Darwin ]; then
   assert_link bashrc .bashrc
