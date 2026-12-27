@@ -15,7 +15,8 @@ Neovim modes: n normal, i insert, v visual and select, x visual.
 
 - `vi` — `nvim`
 - `vim` — `nvim`
-- `ls` — if lsd is installed: `lsd -al`
+- `ls` — `lsd -al`
+- `tree` — `lsd --tree`
 
 ## Shell: shellcheck disable=SC2139 # Resolve this explicit trusted HOME path when sourced.
 
@@ -197,10 +198,12 @@ Neovim modes: n normal, i insert, v visual and select, x visual.
   `:m '<-2<CR>gv=gv`
 - `x <leader>p` — Preserve copied text after paste: `"dP`
 - `n Q` — Make Q a noop: `<nop>`
-- `n,i <C-_>` — Comment with 'ctrl + /' in both normal and insert modes:
-  `require('Comment.api').toggle.linewise.current()`
-- `v <C-_>` — Comment the selected lines with 'ctrl + /':
-  `vim.api.nvim_feedkeys(esc, 'nx', false); require('Comment.api').toggle.linewise(vim.fn.visualmode())`
+- `n <C-_>` — Comment with 'ctrl + /' using Neovim's built-in gc operator:
+  `gcc`
+- `i <C-_>` — Comment with 'ctrl + /' using Neovim's built-in gc operator:
+  `<C-o>gcc`
+- `x <C-_>` — Comment with 'ctrl + /' using Neovim's built-in gc operator:
+  `gc`
 
 ## Ghostty
 

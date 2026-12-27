@@ -53,10 +53,10 @@ case "$VPS_TARGET" in
   ubuntu)
     export DEBIAN_FRONTEND=noninteractive
     apt-get update
-    apt-get install --yes ca-certificates curl findutils git gzip passwd tar zsh jq python3
+    apt-get install --yes ca-certificates curl findutils git gzip passwd tar zsh jq python3 libatomic1
     ;;
   amazon-linux)
-    dnf install --assumeyes ca-certificates curl-minimal findutils git gzip shadow-utils tar util-linux zsh jq python3
+    dnf install --assumeyes ca-certificates curl-minimal findutils git gzip shadow-utils tar util-linux zsh jq python3 libatomic
     ;;
   *)
     echo "unsupported VPS target: $VPS_TARGET" >&2
